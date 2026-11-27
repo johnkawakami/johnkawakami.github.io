@@ -1,0 +1,82 @@
+[
+ {
+  "w": "AWL",
+  "d": "pokes the starting hole"
+ },
+ {
+  "w": "BIT",
+  "d": "the part of the drill that bites"
+ },
+ {
+  "w": "BOLT",
+  "d": "screw with a nut"
+ },
+ {
+  "w": "DADO",
+  "d": "a wide groove across the grain"
+ },
+ {
+  "w": "EDGE",
+  "d": "what you sharpen"
+ },
+ {
+  "w": "FILE",
+  "d": "roughs and smooths metal"
+ },
+ {
+  "w": "GRIT",
+  "d": "the roughness of the paper"
+ },
+ {
+  "w": "JAW",
+  "d": "the gripping part of the vise"
+ },
+ {
+  "w": "JIG",
+  "d": "a guide that keeps the cut true"
+ },
+ {
+  "w": "KERF",
+  "d": "the slot a saw leaves"
+ },
+ {
+  "w": "MASK",
+  "d": "worn while sanding"
+ },
+ {
+  "w": "NAIL",
+  "d": "fastener hit with a hammer"
+ },
+ {
+  "w": "NUT",
+  "d": "mate of the bolt"
+ },
+ {
+  "w": "OIL",
+  "d": "keeps the tools from rust"
+ },
+ {
+  "w": "RASP",
+  "d": "coarse file for wood"
+ },
+ {
+  "w": "SAND",
+  "d": "smooth with grit paper"
+ },
+ {
+  "w": "SAW",
+  "d": "teeth that cut"
+ },
+ {
+  "w": "SNIP",
+  "d": "cut with shears"
+ },
+ {
+  "w": "TAPE",
+  "d": "the measure on your belt"
+ },
+ {
+  "w": "VISE",
+  "d": "the bench's iron hand"
+ }
+]

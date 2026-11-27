@@ -8,6 +8,10 @@
   "d": "the pond favorite"
  },
  {
+  "w": "BOB",
+  "d": "what a bobber does on the water"
+ },
+ {
   "w": "CARP",
   "d": "the pond giant"
  },
@@ -20,12 +24,32 @@
   "d": "scattered bits that draw fish"
  },
  {
+  "w": "DIB",
+  "d": "twitch a bait on the surface"
+ },
+ {
   "w": "DRAG",
   "d": "the reel's brake"
  },
  {
+  "w": "EEL",
+  "d": "slithery river catch"
+ },
+ {
+  "w": "FIN",
+  "d": "what steers a fish"
+ },
+ {
   "w": "FLY",
   "d": "the feathery artificial lure"
+ },
+ {
+  "w": "GAFF",
+  "d": "hook on a pole for landing big fish"
+ },
+ {
+  "w": "HAUL",
+  "d": "pull the catch in"
  },
  {
   "w": "HOOK",
@@ -34,6 +58,10 @@
  {
   "w": "JIG",
   "d": "a lure worked in jerks"
+ },
+ {
+  "w": "LAKE",
+  "d": "calm water to fish"
  },
  {
   "w": "LURE",
@@ -48,11 +76,23 @@
   "d": "toothy ambush predator"
  },
  {
+  "w": "POND",
+  "d": "small water, big fun"
+ },
+ {
   "w": "REEL",
   "d": "winds the line back"
  },
  {
   "w": "ROD",
   "d": "the long flexible tool"
+ },
+ {
+  "w": "ROE",
+  "d": "fish eggs"
+ },
+ {
+  "w": "SINK",
+  "d": "what the sinker does"
  }
 ]

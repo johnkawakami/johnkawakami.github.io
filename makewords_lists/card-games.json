@@ -32,20 +32,56 @@
   "d": "the first three shared cards"
  },
  {
+  "w": "FOLD",
+  "d": "give up a hand"
+ },
+ {
   "w": "GIN",
   "d": "two knocks from rummy"
+ },
+ {
+  "w": "HAND",
+  "d": "the cards you hold"
+ },
+ {
+  "w": "HIGH",
+  "d": "best card wins the pot"
+ },
+ {
+  "w": "JACK",
+  "d": "the card between ten and queen"
+ },
+ {
+  "w": "LOW",
+  "d": "worst hand, in some games"
  },
  {
   "w": "MELD",
   "d": "laid-down scoring set"
  },
  {
+  "w": "PASS",
+  "d": "decline to bid or bet"
+ },
+ {
   "w": "RUFF",
   "d": "play a trump out of suit"
  },
  {
+  "w": "SHOE",
+  "d": "box that holds many decks"
+ },
+ {
   "w": "SKIP",
   "d": "pass your turn"
+ },
+ {
+  "w": "TELL",
+  "d": "a habit that leaks your hand"
+ },
+ {
+  "w": "TILT",
+  "d": "play badly after a bad beat"
  },
  {
   "w": "WAR",

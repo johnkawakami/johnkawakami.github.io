@@ -1,0 +1,82 @@
+[
+ {
+  "w": "AXE",
+  "d": "splits the firewood"
+ },
+ {
+  "w": "BAG",
+  "d": "what you sleep in"
+ },
+ {
+  "w": "BEAR",
+  "d": "visitor you hang the food from"
+ },
+ {
+  "w": "BURN",
+  "d": "the campfire, tended"
+ },
+ {
+  "w": "CORD",
+  "d": "firewood, measured in stacks"
+ },
+ {
+  "w": "DEET",
+  "d": "what keeps the mosquitoes off"
+ },
+ {
+  "w": "FIRE",
+  "d": "the evening's center"
+ },
+ {
+  "w": "FUEL",
+  "d": "for the stove"
+ },
+ {
+  "w": "GEAR",
+  "d": "all the stuff you carry"
+ },
+ {
+  "w": "HIKE",
+  "d": "the day's main event"
+ },
+ {
+  "w": "LAMP",
+  "d": "light after dark"
+ },
+ {
+  "w": "LOG",
+  "d": "what you sit on"
+ },
+ {
+  "w": "MAP",
+  "d": "folded, and still wrong"
+ },
+ {
+  "w": "PACK",
+  "d": "carried on the back"
+ },
+ {
+  "w": "PINE",
+  "d": "the tree that smells like camp"
+ },
+ {
+  "w": "RAIN",
+  "d": "the test of a good tarp"
+ },
+ {
+  "w": "ROPE",
+  "d": "for the bear bag"
+ },
+ {
+  "w": "TARP",
+  "d": "rain cover"
+ },
+ {
+  "w": "TENT",
+  "d": "nylon home"
+ },
+ {
+  "w": "WOOD",
+  "d": "fuel for the fire"
+ }
+]

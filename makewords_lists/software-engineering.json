@@ -1,62 +1,82 @@
 [
-  {
-    "w": "API",
-    "d": "application programming interface"
-  },
-  {
-    "w": "BUG",
-    "d": "defect in the code"
-  },
-  {
-    "w": "CLI",
-    "d": "command-line interface"
-  },
-  {
-    "w": "DOM",
-    "d": "document object model"
-  },
-  {
-    "w": "EOF",
-    "d": "end of file"
-  },
-  {
-    "w": "FORK",
-    "d": "split a repo or a process"
-  },
-  {
-    "w": "GIT",
-    "d": "version control"
-  },
-  {
-    "w": "HEAP",
-    "d": "dynamic memory pool"
-  },
-  {
-    "w": "INT",
-    "d": "integer type"
-  },
-  {
-    "w": "LINT",
-    "d": "flag shaky code"
-  },
-  {
-    "w": "LOOP",
-    "d": "run it again and again"
-  },
-  {
-    "w": "NULL",
-    "d": "nothing, on purpose"
-  },
-  {
-    "w": "PIPE",
-    "d": "chain commands together"
-  },
-  {
-    "w": "PUSH",
-    "d": "send commits to the remote"
-  },
-  {
-    "w": "UX",
-    "d": "user experience"
-  }
+ {
+  "w": "API",
+  "d": "application programming interface"
+ },
+ {
+  "w": "BLOB",
+  "d": "binary large object, or a shapeless mass"
+ },
+ {
+  "w": "BUG",
+  "d": "defect in the code"
+ },
+ {
+  "w": "CLI",
+  "d": "command-line interface"
+ },
+ {
+  "w": "CRON",
+  "d": "the scheduler that wakes jobs"
+ },
+ {
+  "w": "DIFF",
+  "d": "the change between two versions"
+ },
+ {
+  "w": "DOM",
+  "d": "document object model"
+ },
+ {
+  "w": "EOF",
+  "d": "end of file"
+ },
+ {
+  "w": "FORK",
+  "d": "split a repo or a process"
+ },
+ {
+  "w": "GIT",
+  "d": "version control"
+ },
+ {
+  "w": "HEAP",
+  "d": "dynamic memory pool"
+ },
+ {
+  "w": "INT",
+  "d": "integer type"
+ },
+ {
+  "w": "JSON",
+  "d": "data format the web speaks"
+ },
+ {
+  "w": "LINT",
+  "d": "flag shaky code"
+ },
+ {
+  "w": "LOOP",
+  "d": "run it again and again"
+ },
+ {
+  "w": "NODE",
+  "d": "a point in a graph, or a server"
+ },
+ {
+  "w": "NULL",
+  "d": "nothing, on purpose"
+ },
+ {
+  "w": "PIPE",
+  "d": "chain commands together"
+ },
+ {
+  "w": "PUSH",
+  "d": "send commits to the remote"
+ },
+ {
+  "w": "UX",
+  "d": "user experience"
+ }
 ]

@@ -1,7 +1,23 @@
 [
  {
+  "w": "AA",
+  "d": "rough lava, or two aces"
+ },
+ {
+  "w": "AI",
+  "d": "a three-toed sloth"
+ },
+ {
+  "w": "BA",
+  "d": "the Egyptian soul"
+ },
+ {
   "w": "CWM",
   "d": "a Welsh rounded valley"
+ },
+ {
+  "w": "EX",
+  "d": "a former partner, on the board"
  },
  {
   "w": "JEU",
@@ -12,12 +28,28 @@
   "d": "an Islamic spirit; also djinn"
  },
  {
+  "w": "JO",
+  "d": "a sweetheart"
+ },
+ {
   "w": "JOE",
   "d": "coffee, in diner slang"
  },
  {
+  "w": "KA",
+  "d": "the Egyptian spirit of a person"
+ },
+ {
   "w": "OCA",
   "d": "Andean tuber crop"
+ },
+ {
+  "w": "OD",
+  "d": "a force once thought to flow in all things"
+ },
+ {
+  "w": "OP",
+  "d": "an operation, or a piece of work"
  },
  {
   "w": "PYX",
@@ -44,6 +76,10 @@
   "d": "the tall peaked cap"
  },
  {
+  "w": "UT",
+  "d": "the old name for the note do"
+ },
+ {
   "w": "VUG",
   "d": "a hollow in rock lined with crystals"
  },
@@ -52,11 +88,19 @@
   "d": "wizard, short form"
  },
  {
+  "w": "XU",
+  "d": "coin of Vietnam"
+ },
+ {
   "w": "ZAX",
   "d": "slater's tool for cutting roof slate"
  },
  {
   "w": "ZIN",
   "d": "zinfandel, on the wine list"
+ },
+ {
+  "w": "ZO",
+  "d": "a Tibetan ox"
  }
 ]

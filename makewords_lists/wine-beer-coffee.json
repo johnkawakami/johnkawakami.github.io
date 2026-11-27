@@ -28,8 +28,24 @@
   "d": "the bottle's stopper"
  },
  {
+  "w": "CUP",
+  "d": "what coffee comes in"
+ },
+ {
+  "w": "DEMI",
+  "d": "the small espresso cup"
+ },
+ {
   "w": "DRIP",
   "d": "the everyday coffee method"
+ },
+ {
+  "w": "DRY",
+  "d": "not sweet, as wine goes"
+ },
+ {
+  "w": "FLAT",
+  "d": "lost its fizz"
  },
  {
   "w": "FOAM",
@@ -44,6 +60,10 @@
   "d": "hoppy pale ale"
  },
  {
+  "w": "KEG",
+  "d": "the party-sized barrel"
+ },
+ {
   "w": "LEES",
   "d": "the sediment in the bottle"
  },
@@ -52,11 +72,35 @@
   "d": "germinated brewing grain"
  },
  {
+  "w": "MUG",
+  "d": "big cup for coffee or beer"
+ },
+ {
+  "w": "NOSE",
+  "d": "how a wine smells"
+ },
+ {
+  "w": "OAK",
+  "d": "the barrel wood that seasons wine"
+ },
+ {
   "w": "PILS",
   "d": "crisp and bitter, Czech-born"
  },
  {
+  "w": "POUR",
+  "d": "what the bartender does"
+ },
+ {
+  "w": "SIP",
+  "d": "a small taste"
+ },
+ {
   "w": "VINO",
   "d": "wine, in Italian"
+ },
+ {
+  "w": "WORT",
+  "d": "the sweet liquid that becomes beer"
  }
 ]

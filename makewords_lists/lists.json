@@ -78,5 +78,53 @@
   {
     "name": "Scrabble oddballs",
     "file": "scrabble-oddballs.json"
+  },
+  {
+    "name": "Camping & outdoors",
+    "file": "camping-outdoors.json"
+  },
+  {
+    "name": "Weather & climate",
+    "file": "weather-climate.json"
+  },
+  {
+    "name": "Tools & workshop",
+    "file": "tools-workshop.json"
+  },
+  {
+    "name": "Farm & garden",
+    "file": "farm-garden.json"
+  },
+  {
+    "name": "Trains & railroads",
+    "file": "trains-railroads.json"
+  },
+  {
+    "name": "Sewing & crafts",
+    "file": "sewing-crafts.json"
+  },
+  {
+    "name": "Chess & checkers",
+    "file": "chess-checkers.json"
+  },
+  {
+    "name": "Detective & crime",
+    "file": "detective-crime.json"
+  },
+  {
+    "name": "Insects & bugs",
+    "file": "insects-bugs.json"
+  },
+  {
+    "name": "Trees & forest",
+    "file": "trees-forest.json"
+  },
+  {
+    "name": "Gems & minerals",
+    "file": "gems-minerals.json"
+  },
+  {
+    "name": "Money & banking",
+    "file": "money-banking.json"
   }
 ]

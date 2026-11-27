@@ -1,7 +1,23 @@
 [
  {
+  "w": "ARM",
+  "d": "from shoulder to hand"
+ },
+ {
+  "w": "BONE",
+  "d": "the body's frame"
+ },
+ {
+  "w": "BROW",
+  "d": "the forehead, or an eyebrow"
+ },
+ {
   "w": "CALF",
   "d": "the lower leg muscle"
+ },
+ {
+  "w": "DISC",
+  "d": "cushion between spine bones"
  },
  {
   "w": "EAR",
@@ -10,6 +26,14 @@
  {
   "w": "EYE",
   "d": "sees it all"
+ },
+ {
+  "w": "FOOT",
+  "d": "what you stand on"
+ },
+ {
+  "w": "GUT",
+  "d": "the belly and its works"
  },
  {
   "w": "HIP",
@@ -26,6 +50,14 @@
  {
   "w": "KNEE",
   "d": "the hinge below the thigh"
+ },
+ {
+  "w": "LEG",
+  "d": "from hip to foot"
+ },
+ {
+  "w": "LIP",
+  "d": "edge of the mouth"
  },
  {
   "w": "LUNG",
@@ -46,6 +78,10 @@
  {
   "w": "SKIN",
   "d": "the body's largest organ"
+ },
+ {
+  "w": "TOE",
+  "d": "a digit of the foot"
  },
  {
   "w": "ULNA",

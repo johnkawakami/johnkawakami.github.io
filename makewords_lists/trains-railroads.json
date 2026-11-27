@@ -1,0 +1,90 @@
+[
+ {
+  "w": "AXLE",
+  "d": "the rod the wheels share"
+ },
+ {
+  "w": "BELL",
+  "d": "rings at the crossing"
+ },
+ {
+  "w": "BOOM",
+  "d": "the crossing gate arm"
+ },
+ {
+  "w": "CAB",
+  "d": "where the engineer rides"
+ },
+ {
+  "w": "CAR",
+  "d": "one piece of the train"
+ },
+ {
+  "w": "CREW",
+  "d": "who runs the train"
+ },
+ {
+  "w": "DOME",
+  "d": "car with a glass roof"
+ },
+ {
+  "w": "DUAL",
+  "d": "two locomotives together"
+ },
+ {
+  "w": "FARE",
+  "d": "what the ride costs"
+ },
+ {
+  "w": "FLAT",
+  "d": "car with no sides"
+ },
+ {
+  "w": "GATE",
+  "d": "the crossing barrier"
+ },
+ {
+  "w": "HORN",
+  "d": "sounds before the crossing"
+ },
+ {
+  "w": "LINE",
+  "d": "a named route"
+ },
+ {
+  "w": "LOAD",
+  "d": "what the freight car holds"
+ },
+ {
+  "w": "LOCO",
+  "d": "short for locomotive"
+ },
+ {
+  "w": "MAIN",
+  "d": "the through track"
+ },
+ {
+  "w": "MILE",
+  "d": "marker after marker"
+ },
+ {
+  "w": "RAIL",
+  "d": "the steel the wheels ride"
+ },
+ {
+  "w": "RIDE",
+  "d": "what passengers take"
+ },
+ {
+  "w": "SPUR",
+  "d": "a short side track"
+ },
+ {
+  "w": "TRAM",
+  "d": "the street version"
+ },
+ {
+  "w": "YARD",
+  "d": "where cars get sorted"
+ }
+]

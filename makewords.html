@@ -90,6 +90,7 @@ function parseTopicWords(text){
     for(const item of arr){
       let w, d="";
       if(typeof item === "string") w = item;
+      else if(Array.isArray(item)){ w = item[0]; d = String(item[1] ?? ""); }
       else if(item && typeof item === "object"){
         w = item.w ?? item.word;
         d = String(item.d ?? item.def ?? item.definition ?? "");
@@ -144,7 +145,7 @@ function loadTopicText(text){
 }
 
 /* ---------- board & letter bar ---------- */
-const COLS = 8, ROWS = 13;
+const COLS = 8, ROWS = 10;
 const SHAPES = [
   {cells:[[0,0],[1,0],[2,0]], w:3}, // three in a line
   {cells:[[0,0],[1,0]],       w:4}, // two in a line
@@ -251,6 +252,7 @@ function reset(){
   score=0; over=false; paused=false;
   floats=[]; parts=[]; flashCells=[]; flashT=0; denyT=0; trips=[]; pings=[];
   pickTargets(); matched = new Set(); goalDone = false; hud();
+  resize(); // the word strip's height rides on the new list
 }
 function hud(){
   document.getElementById("h-score").textContent = score;
@@ -466,21 +468,37 @@ function togglePause(){
 
 /* ---------- canvas / view ---------- */
 const cv=document.getElementById("c"), ctx=cv.getContext("2d");
-let view={ts:30,bx:0,by:0,pw:0,ph:0};
+let view={ts:30,bx:0,by:0,pw:0,ph:0,stripY:46,stripH:40,prevH:50};
 function resize(){
   const dpr=window.devicePixelRatio||1;
   cv.width=innerWidth*dpr; cv.height=innerHeight*dpr;
   cv.style.width=innerWidth+"px"; cv.style.height=innerHeight+"px";
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const padTB = innerHeight < 640 ? 84 : 60, padLR = innerWidth < 700 ? 10 : 24;
-  const previewW = innerWidth < 700 ? Math.min(120, innerWidth*.3) : 185;
   view.pw=innerWidth; view.ph=innerHeight;
-  const availW = innerWidth - padLR*2 - previewW;
-  const availH = innerHeight - padTB*2;
-  // the gap between board and list rides on the tile size too
-  view.ts = Math.max(12, Math.min(availW/(COLS+1.2), availH/ROWS));
-  view.bx = (innerWidth - previewW - COLS*view.ts - view.ts*1.2)/2;
-  view.by = (innerHeight - ROWS*view.ts)/2;
+  const padLR = innerWidth < 700 ? 10 : 24;
+  // the word strip runs across the top: work out how many wrapped lines
+  // the current list needs, and reserve that room up front
+  const fs = innerWidth < 700 ? 12.5 : 14;
+  const gap = fs*.75, lineH = fs*1.55;
+  const maxW = innerWidth - padLR*2 - 52; // room left after the count chip
+  let lines = 1;
+  if(targets.length){
+    let x = 0;
+    for(const w of targets){
+      const ww = w.length*fs*.62 + gap;
+      if(x + ww > maxW){ lines++; x = 0; }
+      x += ww;
+    }
+  }
+  const small = innerHeight < 640;
+  view.stripY = small ? 40 : 46;
+  view.stripH = lines*lineH + 8;
+  view.prevH = 50;
+  view.by = view.stripY + view.stripH + view.prevH + (small ? 8 : 14);
+  const availH = innerHeight - view.by - (small ? 76 : 44);
+  const availW = innerWidth - padLR*2;
+  view.ts = Math.max(12, Math.min(availW/COLS, availH/ROWS, 60));
+  view.bx = (innerWidth - COLS*view.ts)/2;
 }
 addEventListener("resize", resize); resize();
 
@@ -635,66 +653,61 @@ function render(dt){
   }
   ctx.globalAlpha=1;
 
-  // the topic's words to hunt this game, one column with definitions
+  // the topic's words to hunt, flowing across the top of the page
   if(started){
-    const lx=view.bx+COLS*ts+ts*1.2;
+    const fs = view.pw < 700 ? 12.5 : 14;
+    const padX = view.pw < 700 ? 10 : 24;
+    const gap = fs*.75, lineH = fs*1.55;
+    const maxW = view.pw - padX*2;
     ctx.textAlign="left"; ctx.textBaseline="alphabetic";
-    ctx.fillStyle="rgba(233,228,212,.55)";
-    ctx.font="11px ui-sans-serif,system-ui,sans-serif";
-    let ly=view.by+ts*3.4;
-    ctx.fillText("TOPIC LIST", lx, ly);
-    ctx.fillStyle = goalDone ? "#F2B441" : "rgba(233,228,212,.85)";
-    ctx.font="600 11px ui-sans-serif,system-ui,sans-serif";
-    ctx.fillText(matched.size+"/"+targets.length, lx+ts*2.6, ly);
-    ly += ts*.8;
-    const rowH = Math.min(Math.max(13, ts*.62), (ROWS*ts - ts*4.2)/Math.max(1,targets.length));
-    const maxX = view.bx + view.pw - 10;
+    let x = padX, y = view.stripY + fs;
+    // the count leads the strip
+    const count = matched.size+"/"+targets.length;
+    ctx.font=`600 ${Math.round(fs*.85)}px ui-sans-serif,system-ui,sans-serif`;
+    ctx.fillStyle = goalDone ? "#F2B441" : "rgba(233,228,212,.75)";
+    ctx.fillText(count, x, y);
+    x += ctx.measureText(count).width + gap*1.8;
     for(let i=0;i<targets.length;i++){
-      const wy = ly + i*rowH;
-      const got = matched.has(targets[i]);
-      // made words darken into the panel; the rest stay cream
+      const w = targets[i], got = matched.has(w);
+      ctx.font=`italic ${fs}px Georgia, serif`;
+      const ww = ctx.measureText(w).width;
+      if(x + ww > padX + maxW){ x = padX; y += lineH; }
+      // made words fade into the background; the rest stay cream
       ctx.fillStyle = got ? "#414D5C" : "#E9E4D4";
-      ctx.globalAlpha = got ? 1 : .9;
-      ctx.font=`italic ${Math.max(9,ts*.36)}px Georgia, serif`;
-      ctx.fillText(targets[i], lx, wy);
-      // a few words of what it means, dim, kept inside the panel
-      const def = view.pw >= 560 ? defOf.get(targets[i]) : null;
-      if(def){
-        ctx.fillStyle = got ? "#33404E" : "rgba(233,228,212,.42)";
-        ctx.font=`${Math.max(8,ts*.26)}px ui-sans-serif,system-ui,sans-serif`;
-        let d = def;
-        const dx = lx + ts*2.1;
-        while(d && ctx.measureText(d).width + dx > maxX) d = d.slice(0,-1);
-        ctx.fillText(d, dx, wy);
-      }
+      ctx.globalAlpha = got ? 1 : .92;
+      ctx.fillText(w, x, y);
+      x += ww + gap;
     }
     ctx.globalAlpha=1;
   }
 
-  // next preview
+  // the look-ahead bars, in a short row between the list and the board
   if(started&&!over){
-    const nx=view.bx+COLS*ts+ts*1.2, ny=view.by+ts*.5;
+    const pt=20, rowY=view.stripY+view.stripH+4;
+    const w1=Math.max(...nextPiece.cells.map(c=>c.x))+1;
+    const w2=Math.max(...nextPiece2.cells.map(c=>c.x))+1;
+    const labelW=36, g1=10, g2=16;
+    const total=labelW+g1+w1*pt+g2+w2*pt;
+    const x0=view.bx+(COLS*view.ts-total)/2;
     ctx.fillStyle="rgba(233,228,212,.55)";
     ctx.font="11px ui-sans-serif,system-ui,sans-serif";
-    ctx.textAlign="left"; ctx.textBaseline="alphabetic";
-    ctx.fillText("NEXT", nx, ny+8);
-    const drawBar = (bar, ox, oy, dim)=>{
+    ctx.textAlign="left"; ctx.textBaseline="middle";
+    ctx.fillText("NEXT", x0, rowY+pt/2);
+    const drawBar=(bar,ox,dim)=>{
       const minX=Math.min(...bar.cells.map(c=>c.x));
-      const minY=Math.min(...bar.cells.map(c=>c.y));
-      const ts2=ts*.8;
       for(const c of bar.cells){
-        const px=nx+ox+(c.x-minX)*ts2, py=ny+oy+(c.y-minY)*ts2;
-        ctx.globalAlpha = dim ? .55 : 1;
-        ctx.fillStyle="#EFE6CF"; ctx.fillRect(px,py,ts2-2,ts2-2);
+        const px=ox+(c.x-minX)*pt;
+        ctx.globalAlpha=dim?.55:1;
+        ctx.fillStyle="#EFE6CF"; ctx.fillRect(px,rowY,pt-2,pt-2);
         ctx.fillStyle="#1E2836";
-        ctx.font=`700 ${ts2*.5}px Georgia, serif`;
+        ctx.font=`700 ${pt*.55}px Georgia, serif`;
         ctx.textAlign="center"; ctx.textBaseline="middle";
-        ctx.fillText(c.ch.toUpperCase(), px+ts2/2-1, py+ts2/2);
+        ctx.fillText(c.ch.toUpperCase(), px+pt/2-1, rowY+pt/2);
         ctx.globalAlpha=1;
       }
     };
-    drawBar(nextPiece, 0, 20, false);
-    drawBar(nextPiece2, 0, 20+ts*1.4, true);
+    drawBar(nextPiece, x0+labelW+g1, false);
+    drawBar(nextPiece2, x0+labelW+g1+w1*pt+g2, true);
   }
 }
 

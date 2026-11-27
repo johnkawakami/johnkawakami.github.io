@@ -12,8 +12,32 @@
   "d": "two square-rigged masts"
  },
  {
+  "w": "BUOY",
+  "d": "floating marker on the water"
+ },
+ {
+  "w": "CREW",
+  "d": "the hands that sail her"
+ },
+ {
+  "w": "DOCK",
+  "d": "where the boat comes alongside"
+ },
+ {
+  "w": "EBB",
+  "d": "the tide going out"
+ },
+ {
+  "w": "FURL",
+  "d": "roll the sail up"
+ },
+ {
   "w": "GALE",
   "d": "wind strong enough to sail hard"
+ },
+ {
+  "w": "HELM",
+  "d": "the wheel, and the hand on it"
  },
  {
   "w": "HULL",
@@ -32,6 +56,10 @@
   "d": "the nautical mile per hour"
  },
  {
+  "w": "LEE",
+  "d": "the side away from the wind"
+ },
+ {
   "w": "MAST",
   "d": "holds the sail up"
  },
@@ -44,8 +72,20 @@
   "d": "tie the boat fast"
  },
  {
+  "w": "OAR",
+  "d": "blade that rows the boat"
+ },
+ {
+  "w": "PORT",
+  "d": "the left side, and the harbor"
+ },
+ {
   "w": "PROA",
   "d": "Pacific outrigger canoe"
+ },
+ {
+  "w": "QUAY",
+  "d": "stone landing for ships"
  },
  {
   "w": "SAIL",
@@ -54,6 +94,10 @@
  {
   "w": "TACK",
   "d": "the zigzag course upwind"
+ },
+ {
+  "w": "WAKE",
+  "d": "the water trail behind her"
  },
  {
   "w": "YAWL",

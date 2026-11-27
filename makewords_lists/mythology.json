@@ -1,11 +1,19 @@
 [
  {
+  "w": "ANKH",
+  "d": "Egyptian cross with a loop"
+ },
+ {
   "w": "ARES",
   "d": "god of war"
  },
  {
   "w": "ATEN",
   "d": "the sun disc"
+ },
+ {
+  "w": "DEVI",
+  "d": "the great goddess of India"
  },
  {
   "w": "ECHO",
@@ -16,8 +24,16 @@
   "d": "goddess of the dawn"
  },
  {
+  "w": "EROS",
+  "d": "god of desire"
+ },
+ {
   "w": "FAUN",
   "d": "goat-legged woodlander"
+ },
+ {
+  "w": "FURY",
+  "d": "one of the avenging three"
  },
  {
   "w": "GAIA",
@@ -36,6 +52,10 @@
   "d": "Roman name for Jupiter"
  },
  {
+  "w": "KALI",
+  "d": "fierce goddess of time"
+ },
+ {
   "w": "LOKI",
   "d": "trickster of the north"
  },
@@ -44,16 +64,32 @@
   "d": "one of nine, inspires the arts"
  },
  {
+  "w": "NYX",
+  "d": "goddess of the night"
+ },
+ {
   "w": "ODIN",
   "d": "the one-eyed Allfather"
+ },
+ {
+  "w": "RA",
+  "d": "Egyptian sun god"
  },
  {
   "w": "RHEA",
   "d": "mother of the Olympians"
  },
  {
+  "w": "RUNE",
+  "d": "letter with old magic"
+ },
+ {
   "w": "THOR",
   "d": "hammer and thunder"
+ },
+ {
+  "w": "YETI",
+  "d": "the mountain's hidden giant"
  },
  {
   "w": "ZEUS",

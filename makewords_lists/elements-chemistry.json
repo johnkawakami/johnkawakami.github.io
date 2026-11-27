@@ -4,8 +4,24 @@
   "d": "sour reactive stuff"
  },
  {
+  "w": "ATOM",
+  "d": "the smallest piece of an element"
+ },
+ {
   "w": "BASE",
   "d": "the opposite of acid"
+ },
+ {
+  "w": "BOND",
+  "d": "what holds atoms together"
+ },
+ {
+  "w": "FUME",
+  "d": "sharp vapor off a reaction"
+ },
+ {
+  "w": "GAS",
+  "d": "state of matter that fills the room"
  },
  {
   "w": "GOLD",
@@ -24,12 +40,32 @@
   "d": "element 82, heavy and toxic"
  },
  {
+  "w": "LYE",
+  "d": "harsh alkali that eats grease"
+ },
+ {
+  "w": "MASS",
+  "d": "how much matter is in a thing"
+ },
+ {
+  "w": "MELT",
+  "d": "solid turns to liquid with heat"
+ },
+ {
   "w": "MOLE",
   "d": "6.02e23 of anything"
  },
  {
+  "w": "NACL",
+  "d": "salt, written in symbols"
+ },
+ {
   "w": "NEON",
   "d": "element 10, glows red-orange"
+ },
+ {
+  "w": "NOX",
+  "d": "gases nitrogen makes when burned"
  },
  {
   "w": "ORE",
@@ -44,8 +80,16 @@
   "d": "sodium chloride"
  },
  {
+  "w": "TARE",
+  "d": "zeroing the scale for the flask"
+ },
+ {
   "w": "TIN",
   "d": "element 50, soft metal"
+ },
+ {
+  "w": "VIAL",
+  "d": "small tube for samples"
  },
  {
   "w": "ZINC",

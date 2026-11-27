@@ -1,0 +1,98 @@
+[
+ {
+  "w": "ATM",
+  "d": "cash on demand"
+ },
+ {
+  "w": "BANK",
+  "d": "where the money sleeps"
+ },
+ {
+  "w": "BILL",
+  "d": "what the waiter leaves"
+ },
+ {
+  "w": "BUCK",
+  "d": "a dollar, casually"
+ },
+ {
+  "w": "CASH",
+  "d": "paper and coin"
+ },
+ {
+  "w": "CENT",
+  "d": "the smallest coin"
+ },
+ {
+  "w": "DEBT",
+  "d": "what you owe"
+ },
+ {
+  "w": "DIME",
+  "d": "ten cents"
+ },
+ {
+  "w": "DUE",
+  "d": "payment owed now"
+ },
+ {
+  "w": "EARN",
+  "d": "money for work"
+ },
+ {
+  "w": "FEE",
+  "d": "the charge for the service"
+ },
+ {
+  "w": "FINE",
+  "d": "the price of a ticket"
+ },
+ {
+  "w": "FUND",
+  "d": "money set aside"
+ },
+ {
+  "w": "IOU",
+  "d": "a written promise to pay"
+ },
+ {
+  "w": "LEND",
+  "d": "give money, expect it back"
+ },
+ {
+  "w": "LOAN",
+  "d": "borrowed money"
+ },
+ {
+  "w": "MINT",
+  "d": "where coins are born"
+ },
+ {
+  "w": "PAY",
+  "d": "settle up"
+ },
+ {
+  "w": "RATE",
+  "d": "the percent they charge"
+ },
+ {
+  "w": "RICH",
+  "d": "full of money"
+ },
+ {
+  "w": "SAVE",
+  "d": "keep some back"
+ },
+ {
+  "w": "TAX",
+  "d": "the government's cut"
+ },
+ {
+  "w": "WAGE",
+  "d": "hourly pay"
+ },
+ {
+  "w": "YEN",
+  "d": "the money of Japan"
+ }
+]

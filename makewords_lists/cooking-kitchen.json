@@ -16,6 +16,18 @@
   "d": "cut it smaller"
  },
  {
+  "w": "CORE",
+  "d": "cut the center out of an apple"
+ },
+ {
+  "w": "CUP",
+  "d": "a cook's measure"
+ },
+ {
+  "w": "DASH",
+  "d": "a small splash of seasoning"
+ },
+ {
   "w": "DICE",
   "d": "cut into small cubes"
  },
@@ -24,8 +36,24 @@
   "d": "extra virgin olive oil"
  },
  {
+  "w": "FOLD",
+  "d": "gently mix one thing into another"
+ },
+ {
+  "w": "MASH",
+  "d": "crush food soft, as potatoes"
+ },
+ {
+  "w": "MELT",
+  "d": "turn butter solid to liquid"
+ },
+ {
   "w": "MISE",
   "d": "everything in place"
+ },
+ {
+  "w": "MIX",
+  "d": "stir things together"
  },
  {
   "w": "PEEL",
@@ -44,8 +72,24 @@
   "d": "brown the surface hot and fast"
  },
  {
+  "w": "SIFT",
+  "d": "shake flour through a fine mesh"
+ },
+ {
   "w": "SOAK",
   "d": "let it sit in liquid"
+ },
+ {
+  "w": "STIR",
+  "d": "keep the pot moving"
+ },
+ {
+  "w": "TOSS",
+  "d": "flip salad in the air"
+ },
+ {
+  "w": "WOK",
+  "d": "the pan that stir-fries"
  },
  {
   "w": "ZEST",

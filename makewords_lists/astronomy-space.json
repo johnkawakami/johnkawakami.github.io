@@ -1,5 +1,17 @@
 [
  {
+  "w": "AURA",
+  "d": "glow around a person or place"
+ },
+ {
+  "w": "CORE",
+  "d": "the hot center of the earth"
+ },
+ {
+  "w": "DUNE",
+  "d": "wind-built hill of sand"
+ },
+ {
   "w": "DUST",
   "d": "what comets trail behind"
  },
@@ -10,6 +22,18 @@
  {
   "w": "HALO",
   "d": "ring of stars around a galaxy"
+ },
+ {
+  "w": "JET",
+  "d": "stream of gas shot out by a galaxy"
+ },
+ {
+  "w": "KBO",
+  "d": "icy body out past Neptune"
+ },
+ {
+  "w": "LEAP",
+  "d": "what a leap year does"
  },
  {
   "w": "LUNA",
@@ -32,6 +56,18 @@
   "d": "star that flares bright"
  },
  {
+  "w": "ORB",
+  "d": "a sphere, or a round body in the sky"
+ },
+ {
+  "w": "RILL",
+  "d": "long narrow channel on the moon"
+ },
+ {
+  "w": "SCAR",
+  "d": "crater mark on a planet"
+ },
+ {
   "w": "SKY",
   "d": "the dome overhead"
  },
@@ -44,7 +80,19 @@
   "d": "our own star"
  },
  {
+  "w": "TIDE",
+  "d": "ocean rise and fall under the moon"
+ },
+ {
   "w": "URSA",
   "d": "the bear overhead"
+ },
+ {
+  "w": "VELA",
+  "d": "the sails, a southern constellation"
+ },
+ {
+  "w": "WANE",
+  "d": "what the moon does after full"
  }
 ]

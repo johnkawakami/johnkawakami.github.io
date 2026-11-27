@@ -1,5 +1,9 @@
 [
  {
+  "w": "AB",
+  "d": "Assembly Bill, how laws start"
+ },
+ {
   "w": "ADA",
   "d": "disability access rules"
  },
@@ -12,8 +16,20 @@
   "d": "state environmental review law"
  },
  {
+  "w": "CUP",
+  "d": "permission for a special use"
+ },
+ {
+  "w": "DU",
+  "d": "one home on the map"
+ },
+ {
   "w": "EIR",
   "d": "environmental impact report"
+ },
+ {
+  "w": "FAR",
+  "d": "built floor area over lot area"
  },
  {
   "w": "HCD",
@@ -32,11 +48,47 @@
   "d": "parcel of land"
  },
  {
+  "w": "MAP",
+  "d": "the tract map that splits land"
+ },
+ {
+  "w": "MF",
+  "d": "many homes on one lot"
+ },
+ {
+  "w": "NOI",
+  "d": "notice that a study is coming"
+ },
+ {
+  "w": "PLAN",
+  "d": "the city's blueprint for growth"
+ },
+ {
   "w": "RHNA",
   "d": "regional housing needs quota"
  },
  {
+  "w": "RSO",
+  "d": "city law capping rent hikes"
+ },
+ {
+  "w": "SB",
+  "d": "Senate Bill, the other chamber's version"
+ },
+ {
   "w": "SRO",
   "d": "single room occupancy hotel"
+ },
+ {
+  "w": "TOD",
+  "d": "homes built close to transit"
+ },
+ {
+  "w": "UGB",
+  "d": "line drawn around a city's growth"
+ },
+ {
+  "w": "VMT",
+  "d": "miles driven, a traffic yardstick"
  }
 ]

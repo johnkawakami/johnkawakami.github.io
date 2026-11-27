@@ -8,12 +8,44 @@
   "d": "good; bona fide: in good faith"
  },
  {
+  "w": "ETAL",
+  "d": "and others, in a citation"
+ },
+ {
+  "w": "IDEM",
+  "d": "the same, said again"
+ },
+ {
+  "w": "IPSE",
+  "d": "himself"
+ },
+ {
+  "w": "ITER",
+  "d": "a journey, or a right of way"
+ },
+ {
+  "w": "LEX",
+  "d": "the law itself"
+ },
+ {
+  "w": "NEMO",
+  "d": "nobody, in the eyes of the law"
+ },
+ {
   "w": "NISI",
   "d": "decree nisi: not yet final"
  },
  {
   "w": "OYER",
   "d": "the hearing of a deed"
+ },
+ {
+  "w": "PAX",
+  "d": "peace, Roman style"
+ },
+ {
+  "w": "PER",
+  "d": "through, as in se"
  },
  {
   "w": "PLEA",
@@ -32,12 +64,20 @@
   "d": "the defendant, in Latin"
  },
  {
+  "w": "SIC",
+  "d": "thus, quoting a mistake on purpose"
+ },
+ {
   "w": "TORT",
   "d": "a civil wrong"
  },
  {
   "w": "VICE",
   "d": "in place of; vice versa"
+ },
+ {
+  "w": "VIVA",
+  "d": "alive, as in voce"
  },
  {
   "w": "VOID",

@@ -1,0 +1,90 @@
+[
+ {
+  "w": "ARID",
+  "d": "dry year after year"
+ },
+ {
+  "w": "BOLT",
+  "d": "lightning's flash"
+ },
+ {
+  "w": "CALM",
+  "d": "no wind at all"
+ },
+ {
+  "w": "CLAM",
+  "d": "before the storm, per the saying"
+ },
+ {
+  "w": "COLD",
+  "d": "the low end of the scale"
+ },
+ {
+  "w": "DAMP",
+  "d": "slightly wet air"
+ },
+ {
+  "w": "DEW",
+  "d": "morning drops on the grass"
+ },
+ {
+  "w": "FOG",
+  "d": "a cloud at ground level"
+ },
+ {
+  "w": "GALE",
+  "d": "a very strong wind"
+ },
+ {
+  "w": "GUST",
+  "d": "a sudden hard blow"
+ },
+ {
+  "w": "HAIL",
+  "d": "ice that falls in summer"
+ },
+ {
+  "w": "HEAT",
+  "d": "the high end of the scale"
+ },
+ {
+  "w": "ICE",
+  "d": "frozen water"
+ },
+ {
+  "w": "MILD",
+  "d": "neither hot nor cold"
+ },
+ {
+  "w": "MIST",
+  "d": "the finest rain"
+ },
+ {
+  "w": "RAIN",
+  "d": "what the gauge measures"
+ },
+ {
+  "w": "SNOW",
+  "d": "winter's white blanket"
+ },
+ {
+  "w": "THAW",
+  "d": "frozen turns to soft"
+ },
+ {
+  "w": "VANE",
+  "d": "spins to show the wind"
+ },
+ {
+  "w": "WARM",
+  "d": "a kind temperature"
+ },
+ {
+  "w": "WET",
+  "d": "soaked through"
+ },
+ {
+  "w": "WIND",
+  "d": "what the flag shows"
+ }
+]

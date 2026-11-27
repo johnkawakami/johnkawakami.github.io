@@ -1,0 +1,86 @@
+[
+ {
+  "w": "BOOK",
+  "d": "the moves everyone knows"
+ },
+ {
+  "w": "DAME",
+  "d": "a checkers king, in Europe"
+ },
+ {
+  "w": "DRAW",
+  "d": "nobody wins"
+ },
+ {
+  "w": "ELO",
+  "d": "the rating that follows you"
+ },
+ {
+  "w": "FIDE",
+  "d": "the world chess federation"
+ },
+ {
+  "w": "FLAG",
+  "d": "falls when your clock runs out"
+ },
+ {
+  "w": "FORK",
+  "d": "one piece attacks two"
+ },
+ {
+  "w": "HOP",
+  "d": "a checkers move forward"
+ },
+ {
+  "w": "KING",
+  "d": "crowned, and can move back"
+ },
+ {
+  "w": "MAN",
+  "d": "a checker before it's crowned"
+ },
+ {
+  "w": "MATE",
+  "d": "the king has no way out"
+ },
+ {
+  "w": "MOVE",
+  "d": "one turn's play"
+ },
+ {
+  "w": "OPEN",
+  "d": "the first moves, studied"
+ },
+ {
+  "w": "PAIR",
+  "d": "what the bishops come in"
+ },
+ {
+  "w": "PAWN",
+  "d": "the little guy who promotes"
+ },
+ {
+  "w": "PLY",
+  "d": "one move by one side"
+ },
+ {
+  "w": "RANK",
+  "d": "a row of squares"
+ },
+ {
+  "w": "ROOK",
+  "d": "the castle piece"
+ },
+ {
+  "w": "SAC",
+  "d": "give material for attack"
+ },
+ {
+  "w": "TIME",
+  "d": "what the clock measures"
+ },
+ {
+  "w": "TRAP",
+  "d": "bait laid in the opening"
+ }
+]

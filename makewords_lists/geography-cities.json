@@ -1,5 +1,9 @@
 [
  {
+  "w": "AGRA",
+  "d": "Indian city of the Taj Mahal"
+ },
+ {
   "w": "APIA",
   "d": "capital of Samoa"
  },
@@ -16,8 +20,16 @@
   "d": "capital of Qatar"
  },
  {
+  "w": "ERIE",
+  "d": "the lake and the city"
+ },
+ {
   "w": "FIJI",
   "d": "Pacific island nation"
+ },
+ {
+  "w": "GOBI",
+  "d": "the great Asian desert"
  },
  {
   "w": "KYIV",
@@ -36,8 +48,16 @@
   "d": "capital of the Maldives"
  },
  {
+  "w": "MESA",
+  "d": "flat-topped hill, and an Arizona city"
+ },
+ {
   "w": "NILE",
   "d": "the long river north"
+ },
+ {
+  "w": "OMAN",
+  "d": "sultanate on the Arabian Sea"
  },
  {
   "w": "OSLO",
@@ -46,6 +66,10 @@
  {
   "w": "PERU",
   "d": "Andean nation"
+ },
+ {
+  "w": "RENO",
+  "d": "Nevada city near the Sierra"
  },
  {
   "w": "RIGA",
@@ -58,5 +82,13 @@
  {
   "w": "SUVA",
   "d": "capital of Fiji"
+ },
+ {
+  "w": "TAOS",
+  "d": "New Mexico art town"
+ },
+ {
+  "w": "YUMA",
+  "d": "hot corner of Arizona"
  }
 ]

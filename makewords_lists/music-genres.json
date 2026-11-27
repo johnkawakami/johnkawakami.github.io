@@ -4,12 +4,24 @@
   "d": "wobbly 303 lines over a four-four"
  },
  {
+  "w": "AFRO",
+  "d": "root of many modern dance genres"
+ },
+ {
   "w": "BASS",
   "d": "low end"
  },
  {
   "w": "BEAT",
   "d": "the pulse you nod to"
+ },
+ {
+  "w": "CHA",
+  "d": "half of a Cuban dance"
+ },
+ {
+  "w": "CORE",
+  "d": "suffix of heavy hybrid genres"
  },
  {
   "w": "DRUM",
@@ -20,8 +32,20 @@
   "d": "feelings over power chords"
  },
  {
+  "w": "EURO",
+  "d": "dance music of the continent"
+ },
+ {
+  "w": "FOLK",
+  "d": "music of the people"
+ },
+ {
   "w": "FUNK",
   "d": "the groove with the gap"
+ },
+ {
+  "w": "GOTH",
+  "d": "dark, reverb-heavy rock"
  },
  {
   "w": "HARP",
@@ -36,12 +60,20 @@
   "d": "the double-reed tune-giver"
  },
  {
+  "w": "POP",
+  "d": "the charts' favorite word"
+ },
+ {
   "w": "PUNK",
   "d": "three chords and the truth"
  },
  {
   "w": "RAGA",
   "d": "the melodic frame of Hindustani music"
+ },
+ {
+  "w": "RAP",
+  "d": "spoken rhyme over a beat"
  },
  {
   "w": "ROCK",
@@ -54,6 +86,10 @@
  {
   "w": "SOUL",
   "d": "the feeling in the singing"
+ },
+ {
+  "w": "TRAP",
+  "d": "hi-hat heavy hip hop"
  },
  {
   "w": "TUBA",

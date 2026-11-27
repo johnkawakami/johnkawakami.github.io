@@ -8,8 +8,20 @@
   "d": "a small counter or token"
  },
  {
+  "w": "CLUE",
+  "d": "the classic detective board game"
+ },
+ {
+  "w": "COIN",
+  "d": "flipped to decide who goes first"
+ },
+ {
   "w": "CUBE",
   "d": "square block"
+ },
+ {
+  "w": "DART",
+  "d": "thrown at a board of numbers"
  },
  {
   "w": "DECK",
@@ -28,8 +40,28 @@
   "d": "ancient game of stones and lines"
  },
  {
+  "w": "GRID",
+  "d": "the squares a game is played on"
+ },
+ {
+  "w": "JUMP",
+  "d": "leap over a piece, as in checkers"
+ },
+ {
   "w": "KENO",
   "d": "numbers drawn, you match"
+ },
+ {
+  "w": "KING",
+  "d": "crown a checker and it becomes this"
+ },
+ {
+  "w": "MATE",
+  "d": "what ends a chess game"
+ },
+ {
+  "w": "MOVE",
+  "d": "one turn's action"
  },
  {
   "w": "PAWN",
@@ -40,12 +72,24 @@
   "d": "the classic conquest game"
  },
  {
+  "w": "SPIN",
+  "d": "what a spinner does"
+ },
+ {
   "w": "STAB",
   "d": "a try in the dark"
  },
  {
+  "w": "TIC",
+  "d": "part of tic-tac-toe"
+ },
+ {
   "w": "TILE",
   "d": "one square piece"
+ },
+ {
+  "w": "TOE",
+  "d": "the last part of tic-tac-toe"
  },
  {
   "w": "TURN",
