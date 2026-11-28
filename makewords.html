@@ -17,6 +17,8 @@
   #hud{position:fixed;top:0;left:0;right:0;display:flex;align-items:baseline;gap:1.4em;
        padding:13px 18px;pointer-events:none;font-size:13px;letter-spacing:.04em;z-index:5}
   #hud .mark{font-family:Georgia,serif;font-style:italic;font-size:17px}
+  #hud .home{pointer-events:auto;color:var(--dim);text-decoration:none}
+  #hud .home:hover{color:var(--ink)}
   #hud .stat{color:var(--dim)} #hud .stat b{color:var(--ink);font-weight:600}
   #pad{position:fixed;bottom:0;left:0;right:0;display:none;justify-content:center;gap:8px;
        padding:10px 8px 14px;z-index:5}
@@ -49,6 +51,7 @@
 <canvas id="c"></canvas>
 <div id="hud">
   <span class="mark">MakeTopicWords</span>
+  <a class="home" href="./">&#8592; Home</a>
   <span class="stat">Score <b id="h-score">0</b></span>
   <span class="stat">Best <b id="h-best">0</b></span>
   <span class="stat">List <b id="h-words">0/15</b></span>

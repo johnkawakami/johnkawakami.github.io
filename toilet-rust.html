@@ -118,6 +118,9 @@
   button:disabled { opacity: 0.45; cursor: default; }
   #btnDet { border-color: var(--detergent); touch-action: none; }
   #btnAcid { border-color: var(--acid); touch-action: none; }
+  .homelink { margin: 0 0 6px; font-size: 14px; }
+  .homelink a { color: var(--ink-soft); text-decoration: none; }
+  .homelink a:hover { color: var(--ink); }
   .count {
     font-variant-numeric: tabular-nums;
     color: var(--ink-soft);
@@ -149,6 +152,7 @@
 </head>
 <body>
 <header>
+  <p class="homelink"><a href="./">&#8592; Home</a></p>
   <h1>Shitstain Erosion Chemical Warfare</h1>
   <p>Dose detergent and acid to clear the crust with zero waste.</p>
   <div id="scoreboard">Unused flushed: <b id="scoreVal">0</b></div>
