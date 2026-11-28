@@ -783,7 +783,6 @@ function draw() {
   if (phase === "flush") {
     const cx = VORTEX_X, cy = VORTEX_Y;
     const grow = Math.min(1, flushT / 0.8);
-    const rot = flushT * 6 * flushSpin * flushDir;
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(1, 0.62);
@@ -793,28 +792,6 @@ function draw() {
     ctx.beginPath();
     ctx.arc(0, 0, mouth, 0, 6.2832);
     ctx.fill();
-    // three spiral arms of foam, winding outward
-    ctx.strokeStyle = "rgba(255,255,255,0.8)";
-    ctx.lineCap = "round";
-    for (let arm = 0; arm < 3; arm++) {
-      ctx.beginPath();
-      ctx.lineWidth = 2.4;
-      const a0 = rot + arm * 2.094;
-      for (let s = 0; s <= 12; s++) {
-        const t = s / 12;
-        const rr = (mouth + 6) + t * (60 * grow + 26);
-        const aa = a0 + t * 2.6 * flushDir;
-        const px = Math.cos(aa) * rr, py = Math.sin(aa) * rr;
-        if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
-    }
-    // soft blue swirl ring around the funnel
-    ctx.strokeStyle = "rgba(120,200,235,0.5)";
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.arc(0, 0, mouth + 34 * grow + 20, rot * 0.4, rot * 0.4 + 4.5);
-    ctx.stroke();
     ctx.restore();
   }
 
