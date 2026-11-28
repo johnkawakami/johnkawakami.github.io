@@ -369,6 +369,7 @@ function startCleaning() {
   btnDet.disabled = true;
   btnAcid.disabled = true;
   btnSpeed.disabled = false;
+  btnNew.disabled = false; // Flush bowl can interrupt the turn
   holding = null;
 }
 
@@ -1009,7 +1010,12 @@ btnStart.addEventListener("click", startCleaning);
 // the crust stays, and the next turn begins on the same bowl. Once the
 // bowl is clean it becomes New bowl for a fresh game.
 btnNew.addEventListener("click", () => {
-  if (phase === "run") { totalBound += pairs.length; updateStatus(); startFlush(); }
+  if (phase === "run") {
+    // interrupt the turn: unbound chemicals go down as waste and the
+    // flush plays; a bowl that is already clean goes to the report
+    if (dirt.some(d => d.free)) { totalBound += pairs.length; updateStatus(); startFlush(); }
+    else finish();
+  }
   else if (phase === "done") {
     if (dirt.some(d => d.free)) startFlush();
     else if (!inReport) showReport();
