@@ -380,8 +380,8 @@ function finish() {
     // the New bowl button, so first offer the report itself
     ovTitle.textContent = "Bowl clean!";
     ovScore.textContent = totalBound + " particles lifted";
-    ovDetail.textContent = "Every grain of the crust is gone in " + roundNum +
-      (roundNum === 1 ? " round" : " rounds") + ". Open the final report for the tally.";
+    ovDetail.textContent = "Every grain gone in " + roundNum +
+      (roundNum === 1 ? " round" : " rounds") + ".";
     btnNew.disabled = false;
     btnNew.textContent = "Final report";
     btnAgain.textContent = "Final report";
@@ -390,9 +390,8 @@ function finish() {
     // the same bowl
     ovTitle.textContent = "Round " + roundNum + " done";
     ovScore.textContent = cleaned + " lifted";
-    ovDetail.textContent = "Still " + remaining + " grime particles in the bowl. Loose chemicals: " +
-      freeAcid + " acid, " + freeDet + " detergent; the flush carries them off as waste (" +
-      waste + " unused flushed so far). Flush, dose again, and keep going.";
+    ovDetail.textContent = remaining + " grime left. " + freeAcid + " acid and " +
+      freeDet + " detergent flush away as waste.";
     btnNew.disabled = false;
     btnNew.textContent = "Flush bowl";
     btnAgain.textContent = "Flush bowl";
@@ -405,15 +404,15 @@ function finish() {
 function showReport() {
   const waste = totalSquirted - totalBound;
   let verdict;
-  if (waste === 0) verdict = "Spotless. Perfect dosing across every round.";
-  else if (waste <= 16) verdict = "Very close to a perfect dose.";
-  else if (waste <= 48) verdict = "Decent dosing, some waste left behind.";
-  else verdict = "Off the mark. Too much or too little of one chemical.";
+  if (waste === 0) verdict = "Perfect dosing.";
+  else if (waste <= 16) verdict = "Close to a perfect dose.";
+  else if (waste <= 48) verdict = "Decent dosing, some waste.";
+  else verdict = "Off the mark: too much or too little of one chemical.";
   ovTitle.textContent = "Final report";
   ovScore.textContent = waste + " unused flushed";
-  ovDetail.textContent = verdict + " Cleared the crust in " + roundNum +
-    (roundNum === 1 ? " round" : " rounds") + ", lifting " + totalBound +
-    " particles with " + totalSquirted + " chemicals (acid " + totalAcid +
+  ovDetail.textContent = verdict + " " + roundNum +
+    (roundNum === 1 ? " round" : " rounds") + ", " + totalBound +
+    " lifted with " + totalSquirted + " chemicals (acid " + totalAcid +
     ", detergent " + totalDet + ").";
   inReport = true;
   btnNew.disabled = false;
