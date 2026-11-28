@@ -868,6 +868,16 @@ function sfxSquirt() {
 
 let lastBindSfx = -1;
 let plipBuf = null;
+// public-domain classical quotes the bubbles occasionally sing (MIDI notes)
+const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
+const TUNES = [
+  [67, 74, 67, 74, 67, 74, 67, 71, 74],   // Mozart, Eine kleine Nachtmusik
+  [64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62],  // Beethoven, Ode to Joy
+  [67, 67, 67, 63],                        // Beethoven, Fifth
+  [62, 62, 66, 69, 69],                    // Strauss, Blue Danube
+  [62, 64, 66, 69, 67, 67, 71, 69, 69],    // Bach, Jesu, Joy of Man's Desiring
+];
+let lastQuote = -10;
 // A-major pentatonic across two octaves, bubbles walk up and down it
 const PENT = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21].map(st => 220 * Math.pow(2, st / 12));
 let pentIdx = 4;
@@ -878,6 +888,12 @@ function sfxBind() {
   const now = performance.now() / 1000;
   if (!ac || now - lastBindSfx < 0.06) return;
   lastBindSfx = now;
+  // now and then a bind bursts into a few bars of a familiar tune
+  if (now - lastQuote > 4 && Math.random() < 0.3) {
+    lastQuote = now;
+    playQuote(ac, ac.currentTime);
+    return;
+  }
   pentIdx += Math.random() < 0.5 ? -1 : 1;
   if (pentIdx < 0) pentIdx = 1;
   if (pentIdx >= PENT.length) pentIdx = PENT.length - 2;
@@ -905,6 +921,43 @@ function sfxBind() {
   g2.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.08);
   src.connect(bp).connect(g2).connect(ac.destination);
   src.start();
+}
+
+function playQuote(ac, t0) {
+  const tune = TUNES[(Math.random() * TUNES.length) | 0];
+  const step = 0.095;
+  tune.forEach((m, i) => {
+    const st = t0 + i * step;
+    const o = ac.createOscillator();
+    o.type = "sine";
+    o.frequency.setValueAtTime(midiHz(m), st);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, st);
+    g.gain.exponentialRampToValueAtTime(0.042, st + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, st + step * 1.7);
+    o.connect(g).connect(ac.destination);
+    o.start(st);
+    o.stop(st + step * 1.9);
+  });
+  // soft plip under the first note
+  if (!plipBuf) plipBuf = noiseBuf(ac, 0.08);
+  const src = ac.createBufferSource();
+  src.buffer = plipBuf;
+  const bp = ac.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.value = midiHz(tune[0]) * 2;
+  bp.Q.value = 6;
+  const g2 = ac.createGain();
+  g2.gain.setValueAtTime(0.03, t0);
+  g2.gain.exponentialRampToValueAtTime(0.001, t0 + 0.08);
+  src.connect(bp).connect(g2).connect(ac.destination);
+  src.start();
+  // leave the pentatonic walk near where the quote ended
+  const lastF = midiHz(tune[tune.length - 1]);
+  let best = 0;
+  for (let i = 1; i < PENT.length; i++)
+    if (Math.abs(PENT[i] - lastF) < Math.abs(PENT[best] - lastF)) best = i;
+  pentIdx = best;
 }
 
 function sfxFlush() {
