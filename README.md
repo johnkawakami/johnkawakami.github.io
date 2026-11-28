@@ -14,3 +14,6 @@ Converts between different object formats/dicts.
 
 ## [Markdown Table Calculator](./markdown-table-calculator.html)
 A spreadsheet-like tool that performs calculations on markdown tables.
+
+## [Shitstain Erosion Chemical Warfare](./toilet-rust.html)
+A particle-simulation toilet-cleaning game: dose detergent and acid to strip the layered crust, and end with zero unused chemicals.

@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shitstain Erosion Chemical Warfare</title>
+<style>
+  :root {
+    --bg: #14212a;
+    --panel: #1d303b;
+    --ink: #e8f1f2;
+    --ink-soft: #9db4bc;
+    --hairline: #2e4653;
+    --detergent: #4aa3df;
+    --acid: #7cfc00;
+    --scale: #f2efe9;
+    --poo: #8a5a33;
+    --good: #6fbf8f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.45;
+  }
+  header {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 20px 16px 6px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: 0.5px;
+  }
+  header p {
+    margin: 4px 0 0;
+    color: var(--ink-soft);
+    max-width: 60ch;
+  }
+  #scoreboard {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 4px 12px;
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    background: var(--panel);
+    font-size: 15px;
+  }
+  #scoreboard b {
+    font-variant-numeric: tabular-nums;
+    color: var(--acid);
+  }
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 12px 16px 40px;
+  }
+  .stage {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--hairline);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+  }
+  #overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(13, 22, 28, 0.72);
+    text-align: center;
+  }
+  #overlay.show { display: flex; }
+  #overlay .card {
+    background: var(--panel);
+    border: 1px solid var(--hairline);
+    border-radius: 10px;
+    padding: 22px 30px;
+    max-width: 420px;
+  }
+  #overlay h2 { margin: 0 0 6px; font-size: 22px; }
+  #overlay .score { font-size: 40px; font-weight: 700; margin: 6px 0; }
+  #overlay p { margin: 4px 0; color: var(--ink-soft); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 14px;
+  }
+  button {
+    font: inherit;
+    border-radius: 8px;
+    border: 1px solid var(--hairline);
+    background: var(--panel);
+    color: var(--ink);
+    padding: 10px 16px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  button:focus-visible { outline: 2px solid var(--detergent); outline-offset: 2px; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  #btnDet { border-color: var(--detergent); }
+  #btnAcid { border-color: var(--acid); }
+  .count {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-soft);
+    min-width: 3.2ch;
+    display: inline-block;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 12px;
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+  .dot {
+    display: inline-block;
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: -1px;
+  }
+  #status {
+    margin-top: 10px;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .swatch { color: var(--ink); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Shitstain Erosion Chemical Warfare</h1>
+  <p>Squirt in detergent and acid, then start the cleaning. Acid lifts scale, detergent lifts grime. Each turn lasts at most 1:30; end it early with Flush bowl. Every cleaner that never bound is tallied as unused: the goal is a clean bowl with zero surplus.</p>
+  <div id="scoreboard">Unused flushed: <b id="scoreVal">0</b></div>
+</header>
+<main>
+  <div class="stage">
+    <canvas id="c" width="720" height="560"></canvas>
+    <div id="overlay"><div class="card">
+      <h2 id="ovTitle"></h2>
+      <div class="score" id="ovScore"></div>
+      <p id="ovDetail"></p>
+      <p><button id="btnAgain">New bowl</button></p>
+    </div></div>
+  </div>
+  <div class="controls">
+    <button id="btnDet">Hold: detergent</button><span class="count" id="cntDet">0</span>
+    <button id="btnAcid">Hold: acid</button><span class="count" id="cntAcid">0</span>
+    <button id="btnStart">Start cleaning</button>
+    <button id="btnSpeed">Speed 1×</button>
+    <button id="btnNew">New bowl</button>
+  </div>
+  <div id="status"></div>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--scale)"></span>scale</span>
+    <span><span class="dot" style="background:var(--poo)"></span>grime (poo/fat)</span>
+    <span><span class="dot" style="background:var(--detergent)"></span>detergent</span>
+    <span><span class="dot" style="background:var(--acid)"></span>acid</span>
+    <span><span class="dot" style="background:#cdb9a0"></span>lifted emulsion</span>
+  </div>
+</main>
+<script>
+"use strict";
+
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+
+const WALL = 46;            // inner wall x positions: WALL and W-WALL
+const FLOOR = H - 46;       // inner floor y
+const WATER_TOP = 84;       // water surface
+const SUSPEND_Y = 190;      // above this line, bound pairs float
+
+const DIRT_R = 4.2;
+const CHEM_R = 3.1;
+
+const GRAV = 11;            // px/s^2 for chemicals
+const DRAG = 0.5;           // per second velocity retention loss
+const JITTER = 70;          // brownian px/s^2
+const CELL = 16;            // spatial grid cell for static dirt
+const GRID_COLS = Math.ceil(W / CELL);
+const GRID_ROWS = Math.ceil(H / CELL);
+const ATTRACT_R = 130;      // attraction range between binding partners
+const ATTRACT_K = 26;       // strength pulling chemicals toward their target dirt
+const STALL_S = 15;         // seconds without a binding before the bowl finishes
+const SETTLE_EVERY = 1.0;   // seconds between crust settle passes
+const BIND_PAD = 3.5;       // reaction reach beyond touching distance
+const PUSH_PAD = 0.5;       // resting gap when pushed out by non-matching dirt
+const BUOY = 26;            // rise accel for bound pairs
+const MAX_CHEMS = 3000;
+
+const el = id => document.getElementById(id);
+const btnDet = el("btnDet"), btnAcid = el("btnAcid"), btnStart = el("btnStart");
+const btnSpeed = el("btnSpeed"), btnNew = el("btnNew"), btnAgain = el("btnAgain");
+const cntDet = el("cntDet"), cntAcid = el("cntAcid");
+const statusEl = el("status");
+const scoreVal = el("scoreVal");
+const overlay = el("overlay"), ovTitle = el("ovTitle"), ovScore = el("ovScore"), ovDetail = el("ovDetail");
+
+let phase = "prep";         // prep | run | done
+let speed = 1;
+let dirt = [];              // {x,y,r,type:'scale'|'poo',free}
+let dirtGrid = [];          // static dirt bucketed by grid cell
+let chems = [];             // {x,y,vx,vy,type:'acid'|'det',free}
+let pairs = [];             // {x,y,vx,vy,kind:'scale'|'poo',a,b}
+let counts = { det: 0, acid: 0 };
+let simTime = 0;
+let lastBind = 0;           // simTime of the most recent binding
+let settleAccum = 0;
+let holding = null;         // 'det' | 'acid' | null
+let scaleTotal = 0, pooTotal = 0;
+// game-long totals: the score is every chemical that never bound,
+// across all rounds on the same bowl
+let totalSquirted = 0, totalBound = 0, roundNum = 1;
+let totalAcid = 0, totalDet = 0, inReport = false;
+
+function rand(a, b) { return a + Math.random() * (b - a); }
+
+// Craggy crust height profile: layered bumps plus fine noise
+let bumpSeed = 0;
+function crustHeight(x) {
+  const t = (x - WALL) / (W - 2 * WALL);
+  let h = 0.55
+    + 0.28 * Math.sin(t * 9.3 + bumpSeed)
+    + 0.18 * Math.sin(t * 21.7 + bumpSeed * 2.3)
+    + 0.10 * Math.sin(t * 47 + bumpSeed * 4.1);
+  return Math.max(0.12, Math.min(1, h));
+}
+
+function buildBowl() {
+  dirt = [];
+  chems = [];
+  pairs = [];
+  counts = { det: 0, acid: 0 };
+  simTime = 0;
+  lastBind = 0;
+  settleAccum = 0;
+  bumpSeed = rand(0, 100);
+  totalSquirted = 0;
+  totalBound = 0;
+  roundNum = 1;
+  totalAcid = 0;
+  totalDet = 0;
+  inReport = false;
+  // sediment: the crust built up in strata, each band deposited with its
+  // own mix of scale and grime, so the player strips the bowl band by band
+  const strata = [];
+  const nStrata = 14 + Math.floor(rand(0, 9)); // 14 to 22 bands
+  const scaleTints = ["#f2efe9", "#e9e4d6", "#ded7c4"];
+  const pooTints = ["#8a5a33", "#7c4f2c", "#6f4527"];
+  // the whole bowl leans heavily toward scale or toward grime; the
+  // player has to find out which by watching what binds
+  const leanPoo = Math.random() < 0.5;
+  const lean = rand(0.3, 0.5);
+  for (let s = 0; s < nStrata; s++) {
+    // adjacent bands alternate between grime-dominant and scale-dominant
+    // deposits (with the odd mixed band), so the layering reads clearly
+    // as the crust is stripped down band by band
+    const roll = Math.random();
+    let poo;
+    if (roll < 0.18) poo = rand(0.4, 0.6);        // mixed band
+    else if (s % 2 === 0) poo = rand(0.6, 0.9);   // grime band
+    else poo = rand(0.05, 0.3);                   // scale band
+    // tilt this band with the bowl-wide lean
+    poo = leanPoo ? 1 - (1 - poo) * lean : poo * lean;
+    // alternate light and dark tints between neighbours for contrast
+    const si = s % 2 === 0 ? 0 : 2;
+    strata.push({
+      poo,
+      scaleCol: scaleTints[si],
+      pooCol: pooTints[Math.floor(rand(0, 3))]
+    });
+  }
+  for (let x = WALL + 6; x < W - WALL - 4; x += 7.2) {
+    const hgt = crustHeight(x);
+    // columns rise to different heights, so bands follow the craggy surface
+    const nLayers = Math.max(1, Math.round(nStrata * (0.5 + hgt * 0.65)));
+    for (let l = 0; l < nLayers; l++) {
+      const st = strata[Math.min(l, nStrata - 1)];
+      const px = x + rand(-2, 2);
+      const py = FLOOR - 4 - l * 7.4 - rand(0, 1.5);
+      let isPoo = Math.random() < st.poo;
+      // a little mixing inside each band, more like real deposits
+      if (Math.random() < 0.06) isPoo = !isPoo;
+      dirt.push({
+        x: px, y: py, r: DIRT_R * rand(0.9, 1.15),
+        type: isPoo ? "poo" : "scale", free: true, exposed: false,
+        col: isPoo ? st.pooCol : st.scaleCol
+      });
+    }
+  }
+  scaleTotal = dirt.filter(d => d.type === "scale").length;
+  pooTotal = dirt.length - scaleTotal;
+  // bucket the static dirt into the grid once
+  dirtGrid = new Array(GRID_COLS * GRID_ROWS);
+  for (const d of dirt) {
+    const gi = Math.floor(d.y / CELL) * GRID_COLS + Math.floor(d.x / CELL);
+    (dirtGrid[gi] || (dirtGrid[gi] = [])).push(d);
+  }
+  refreshAllExposure();
+  cntDet.textContent = "0";
+  cntAcid.textContent = "0";
+  phase = "prep";
+  overlay.classList.remove("show");
+  btnStart.disabled = false;
+  btnDet.disabled = false;
+  btnAcid.disabled = false;
+  btnSpeed.disabled = true;
+  btnNew.disabled = true;
+  btnNew.textContent = "Flush bowl";
+  btnAgain.textContent = "Flush bowl";
+  updateStatus();
+}
+
+function squirt(kind) {
+  if (phase !== "prep") return;
+  if (chems.length >= MAX_CHEMS) return;
+  const left = kind === "det";
+  if (left) totalDet += 2; else totalAcid += 2;
+  const nx = left ? WALL + 26 : W - WALL - 26;
+  const ny = WATER_TOP + 14;
+  sfxSquirt();
+  for (let i = 0; i < 2; i++) {
+    chems.push({
+      x: nx + rand(-10, 10), y: ny + rand(-4, 4),
+      vx: (left ? 1 : -1) * rand(10, 52) + rand(-16, 16),
+      vy: rand(2, 14),
+      r: CHEM_R,
+      spin: Math.random() < 0.5 ? -1 : 1,
+      type: kind, free: true
+    });
+    counts[kind]++;
+    totalSquirted++;
+  }
+  cntDet.textContent = counts.det;
+  cntAcid.textContent = counts.acid;
+}
+
+function startCleaning() {
+  if (phase !== "prep") return;
+  phase = "run";
+  btnStart.disabled = true;
+  btnDet.disabled = true;
+  btnAcid.disabled = true;
+  btnSpeed.disabled = false;
+  holding = null;
+}
+
+function finish() {
+  phase = "done";
+  btnSpeed.disabled = true;
+  totalBound += pairs.length;
+  const remaining = dirt.reduce((n, d) => n + (d.free ? 1 : 0), 0);
+  const freeAcid = chems.reduce((n, c) => n + (c.free && c.type === "acid" ? 1 : 0), 0);
+  const freeDet = chems.reduce((n, c) => n + (c.free && c.type === "det" ? 1 : 0), 0);
+  const cleaned = pairs.length;
+  const waste = totalSquirted - totalBound;
+  if (remaining === 0) {
+    // the bowl is clear: the game ends. The report holds the tally and
+    // the New bowl button, so first offer the report itself
+    ovTitle.textContent = "Bowl clean!";
+    ovScore.textContent = totalBound + " particles lifted";
+    ovDetail.textContent = "Every grain of the crust is gone in " + roundNum +
+      (roundNum === 1 ? " round" : " rounds") + ". Open the final report for the tally.";
+    btnNew.disabled = false;
+    btnNew.textContent = "Final report";
+    btnAgain.textContent = "Final report";
+  } else {
+    // round over but grime remains: flush the water and keep working
+    // the same bowl
+    ovTitle.textContent = "Round " + roundNum + " done";
+    ovScore.textContent = cleaned + " lifted";
+    ovDetail.textContent = "Still " + remaining + " grime particles in the bowl. Loose chemicals: " +
+      freeAcid + " acid, " + freeDet + " detergent; the flush carries them off as waste (" +
+      waste + " unused flushed so far). Flush, dose again, and keep going.";
+    btnNew.disabled = false;
+    btnNew.textContent = "Flush bowl";
+    btnAgain.textContent = "Flush bowl";
+  }
+  updateStatus();
+  overlay.classList.add("show");
+}
+
+// the end-of-game tally, opened from the Bowl clean overlay
+function showReport() {
+  const waste = totalSquirted - totalBound;
+  let verdict;
+  if (waste === 0) verdict = "Spotless. Perfect dosing across every round.";
+  else if (waste <= 16) verdict = "Very close to a perfect dose.";
+  else if (waste <= 48) verdict = "Decent dosing, some waste left behind.";
+  else verdict = "Off the mark. Too much or too little of one chemical.";
+  ovTitle.textContent = "Final report";
+  ovScore.textContent = waste + " unused flushed";
+  ovDetail.textContent = verdict + " Cleared the crust in " + roundNum +
+    (roundNum === 1 ? " round" : " rounds") + ", lifting " + totalBound +
+    " particles with " + totalSquirted + " chemicals (acid " + totalAcid +
+    ", detergent " + totalDet + ").";
+  inReport = true;
+  btnNew.disabled = false;
+  btnNew.textContent = "New bowl";
+  btnAgain.textContent = "New bowl";
+}
+
+// after a flush: same crust, fresh water, next round
+function nextRound() {
+  chems = [];
+  pairs = [];
+  counts = { det: 0, acid: 0 };
+  simTime = 0;
+  lastBind = 0;
+  settleAccum = 0;
+  roundNum++;
+  phase = "prep";
+  overlay.classList.remove("show");
+  btnStart.disabled = false;
+  btnDet.disabled = false;
+  btnAcid.disabled = false;
+  btnSpeed.disabled = true;
+  btnNew.disabled = true;
+  btnNew.textContent = "Flush bowl";
+  btnAgain.textContent = "Flush bowl";
+  cntDet.textContent = "0";
+  cntAcid.textContent = "0";
+  updateStatus();
+}
+
+function fmtTime(s) {
+  const m = Math.floor(s / 60), r = Math.floor(s % 60);
+  return m + ":" + String(r).padStart(2, "0");
+}
+
+function updateStatus() {
+  scoreVal.textContent = String(totalSquirted - totalBound);
+  const freeA = chems.reduce((n, c) => n + (c.free && c.type === "acid" ? 1 : 0), 0);
+  const freeD = chems.reduce((n, c) => n + (c.free && c.type === "det" ? 1 : 0), 0);
+  const bound = pairs.length;
+  if (phase === "prep") {
+    statusEl.textContent = (roundNum > 1 ? "Round " + roundNum + " · " : "") +
+      "Unused flushed: " + (totalSquirted - totalBound) +
+      " · Dose your chemicals, then start. Detergent " + counts.det +
+      " · acid " + counts.acid;
+  } else {
+    const unused = freeA + freeD;
+    const flushed = totalSquirted - totalBound - bound - unused;
+    statusEl.textContent = "Clock " + fmtTime(simTime) + " / 1:30 · lifted " + bound +
+      " · unused " + unused + " (acid " + freeA + " · det " + freeD + ")" +
+      " · flushed " + flushed;
+  }
+}
+
+// ---- physics ----
+
+// crust crumbles: loose dirt drops into gaps left by lifted particles,
+// so deeper layers keep becoming reachable
+// a dirt particle is on the surface when no free dirt rests above it;
+// buried particles only become reachable once the particles covering
+// them are cleaned away
+function computeExposure(d) {
+  const gx0 = Math.floor(d.x / CELL), gy0 = Math.floor(d.y / CELL);
+  for (let gy = gy0 - 1; gy <= gy0 + 1; gy++) {
+    if (gy < 0 || gy >= GRID_ROWS) continue;
+    for (let gx = gx0 - 1; gx <= gx0 + 1; gx++) {
+      if (gx < 0 || gx >= GRID_COLS) continue;
+      const cell = dirtGrid[gy * GRID_COLS + gx];
+      if (!cell) continue;
+      for (const o of cell) {
+        if (o === d || !o.free) continue;
+        // only a particle sitting well above (the next layer up) counts
+        // as cover; a same-layer neighbour a pixel higher does not
+        if (o.y < d.y - 4) {
+          const dx = Math.abs(o.x - d.x), dy = d.y - o.y;
+          const rr = o.r + d.r;
+          if (dx < rr && dy < rr + 3) return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+function refreshExposure(d) { d.exposed = computeExposure(d); }
+
+function refreshAllExposure() {
+  for (const d of dirt) if (d.free) refreshExposure(d);
+}
+
+// after a particle lifts away, the free dirt around it may now be on
+// the surface
+function refreshExposureAround(dPart) {
+  const gx0 = Math.floor(dPart.x / CELL), gy0 = Math.floor(dPart.y / CELL);
+  for (let gy = gy0 - 2; gy <= gy0 + 2; gy++) {
+    if (gy < 0 || gy >= GRID_ROWS) continue;
+    for (let gx = gx0 - 2; gx <= gx0 + 2; gx++) {
+      if (gx < 0 || gx >= GRID_COLS) continue;
+      const cell = dirtGrid[gy * GRID_COLS + gx];
+      if (!cell) continue;
+      for (const o of cell) if (o.free) refreshExposure(o);
+    }
+  }
+}
+
+function settleDirt() {
+  const loose = dirt.filter(d => d.free).sort((a, b) => b.y - a.y);
+  for (const d of loose) {
+    let y = d.y;
+    const floorLimit = FLOOR - d.r;
+    for (let step = 0; step < 60; step++) {
+      const ty = y + 2.5;
+      if (ty >= floorLimit) { if (y > floorLimit) y = floorLimit; break; }
+      let blocked = false;
+      const gx0 = Math.floor(d.x / CELL), gy0 = Math.floor(ty / CELL);
+      for (let gy = gy0 - 1; gy <= gy0 + 1 && !blocked; gy++) {
+        if (gy < 0 || gy >= GRID_ROWS) continue;
+        for (let gx = gx0 - 1; gx <= gx0 + 1 && !blocked; gx++) {
+          if (gx < 0 || gx >= GRID_COLS) continue;
+          const cell = dirtGrid[gy * GRID_COLS + gx];
+          if (!cell) continue;
+          for (const o of cell) {
+            if (o === d || !o.free) continue;
+            const dx = o.x - d.x, dy = o.y - ty;
+            const rr = o.r + d.r;
+            if (dx * dx + dy * dy < rr * rr) { blocked = true; break; }
+          }
+        }
+      }
+      if (blocked) break;
+      y = ty;
+    }
+    d.y = y;
+  }
+  dirtGrid = new Array(GRID_COLS * GRID_ROWS);
+  for (const d of dirt) {
+    const gi = Math.floor(d.y / CELL) * GRID_COLS + Math.floor(d.x / CELL);
+    (dirtGrid[gi] || (dirtGrid[gi] = [])).push(d);
+  }
+  refreshAllExposure();
+}
+
+function maybeSettle(dt) {
+  settleAccum += dt;
+  if (settleAccum < SETTLE_EVERY) return;
+  settleAccum = 0;
+  settleDirt();
+}
+
+function stepChemicals(dt) {
+  maybeSettle(dt);
+  for (const c of chems) {
+    if (!c.free) continue;
+    c.vy += GRAV * dt;
+    c.vx += rand(-JITTER, JITTER) * dt;
+    c.vy += rand(-JITTER, JITTER) * dt;
+  }
+  // attraction: each free chemical claims its own loose surface dirt
+  // particle — acid claims scale, detergent claims grime — picked at
+  // random so the swarm spreads over the crust instead of crowding one
+  // spot, and re-picked whenever its target gets cleaned away
+  const scaleTargets = [], pooTargets = [];
+  for (const d of dirt) {
+    if (!d.free || !d.exposed) continue;
+    (d.type === "scale" ? scaleTargets : pooTargets).push(d);
+  }
+  const free = chems.filter(c => c.free);
+  for (const a of free) {
+    const want = a.type === "acid" ? "scale" : "poo";
+    if (!a.tgt || !a.tgt.free || !a.tgt.exposed || a.tgt.type !== want) {
+      const pool = want === "scale" ? scaleTargets : pooTargets;
+      a.tgt = pool.length ? pool[(Math.random() * pool.length) | 0] : null;
+    }
+    const found = !!a.tgt;
+    let bx = 0, by = 0, d = 0;
+    if (found) {
+      bx = a.tgt.x - a.x; by = a.tgt.y - a.y;
+      d = Math.sqrt(bx * bx + by * by);
+    }
+    if (found && d > 1) {
+      // pull stays meaningful across the whole bowl so cleaners can cross
+      // to a far partner within a round, and fades to full strength only
+      // at contact
+      const falloff = Math.max(0.6, 1 - d / 260);
+      const f = ATTRACT_K * falloff * dt / d;
+      // pull toward the target plus a sideways swirl, so particles circle
+      // around blocking crust instead of pressing straight into it; the
+      // swirl fades close in, so they drop into gaps instead of
+      // orbiting them forever, and eases off at long range where there
+      // is nothing to dodge
+      const s = a.spin * (d < 40 ? 0.2 : d < 150 ? 0.9 : 0.4);
+      a.vx += bx * f - by * f * s;
+      a.vy += by * f + bx * f * s;
+    } else {
+      // no binding partner in range: roam sideways along the crust so
+      // stranded chemicals can find matching patches
+      a.vx += a.spin * 22 * dt;
+      if (Math.random() < 0.15 * dt) a.spin = -a.spin;
+    }
+  }
+  // integrate, contain, resolve collisions with the crust, and bind
+  for (const c of chems) {
+    if (!c.free) continue;
+    c.vx *= Math.max(0, 1 - DRAG * dt);
+    c.vy *= Math.max(0, 1 - DRAG * dt);
+    c.x += c.vx * dt;
+    c.y += c.vy * dt;
+    if (c.x < WALL + CHEM_R) { c.x = WALL + CHEM_R; c.vx = Math.abs(c.vx) * 0.5; c.spin = -c.spin; }
+    if (c.x > W - WALL - CHEM_R) { c.x = W - WALL - CHEM_R; c.vx = -Math.abs(c.vx) * 0.5; c.spin = -c.spin; }
+    if (c.y < WATER_TOP + CHEM_R) { c.y = WATER_TOP + CHEM_R; c.vy = Math.abs(c.vy) * 0.5; }
+    if (c.y > FLOOR - CHEM_R) { c.y = FLOOR - CHEM_R; c.vy = -Math.abs(c.vy) * 0.4; }
+    // nearby loose dirt: matching type binds, anything else pushes out
+    // so cleaners rest on the crust surface instead of sinking through it
+    const ccx = Math.floor(c.x / CELL), ccy = Math.floor(c.y / CELL);
+    for (let gy = ccy - 1; gy <= ccy + 1; gy++) {
+      if (gy < 0 || gy >= GRID_ROWS) continue;
+      for (let gx = ccx - 1; gx <= ccx + 1; gx++) {
+        if (gx < 0 || gx >= GRID_COLS) continue;
+        const cell = dirtGrid[gy * GRID_COLS + gx];
+        if (!cell) continue;
+        for (const dPart of cell) {
+          if (!dPart.free) continue;
+          const dx = c.x - dPart.x, dy = c.y - dPart.y;
+          const rsum = dPart.r + c.r;
+          const bindR = rsum + BIND_PAD;
+          const d2 = dx * dx + dy * dy;
+          if (!isFinite(d2) || d2 < 0.0001 || d2 >= bindR * bindR) continue;
+          // any collision between two particles that can bond does bond,
+          // even underground: a cleaner seeping into a crack binds the
+          // first matching grain it touches
+          const match = (dPart.type === "scale" && c.type === "acid") ||
+                        (dPart.type === "poo" && c.type === "det");
+          if (match) {
+            c.free = false;
+            dPart.free = false;
+            lastBind = simTime;
+            pairs.push({
+              x: (c.x + dPart.x) / 2, y: (c.y + dPart.y) / 2,
+              vx: rand(-6, 6), vy: rand(-4, 0),
+              kind: dPart.type, a: c, b: dPart
+            });
+            refreshExposureAround(dPart);
+            sfxBind();
+          } else {
+            const restR = rsum + PUSH_PAD;
+            const d = Math.sqrt(d2);
+            if (d < restR) {
+              // a chem closing in on its partner muscles partway through
+              // non-matching crust, so partners sheltered behind the wrong
+              // type stay reachable and the endgame cannot deadlock
+              const give = c.tgt && c.tgt.free && c.tgt.exposed &&
+                           Math.hypot(c.tgt.x - c.x, c.tgt.y - c.y) < 60 ? 0.3 : 1;
+              const push = (restR - d) / d * give;
+              c.x += dx * push;
+              c.y += dy * push;
+              const vn = (c.vx * dx + c.vy * dy) / d;
+              if (vn < 0) { c.vx -= vn * dx / d * give; c.vy -= vn * dy / d * give; }
+            }
+          }
+          if (!c.free) break;
+        }
+        if (!c.free) break;
+      }
+      if (!c.free) break;
+    }
+  }
+}
+
+function stepPairs(dt) {
+  for (const p of pairs) {
+    // each lifted pair hovers at its own depth in the suspension instead
+    // of rising to the waterline
+    if (p.hoverY === undefined) p.hoverY = SUSPEND_Y + rand(12, 160);
+    const gap = p.y - p.hoverY;
+    if (gap > 6) {
+      p.vy -= BUOY * dt * Math.min(1, gap / 60); // buoyancy fades near its depth
+    } else {
+      // hover: gentle bobbing and slow drift
+      p.vx += rand(-JITTER, JITTER) * 0.3 * dt;
+      p.vy += rand(-JITTER, JITTER) * 0.3 * dt;
+      p.vy += Math.sin(simTime * 1.4 + p.x * 0.02) * 5 * dt;
+    }
+    p.vx *= Math.max(0, 1 - DRAG * dt);
+    p.vy *= Math.max(0, 1 - DRAG * dt);
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    if (p.x < WALL + 8) { p.x = WALL + 8; p.vx = Math.abs(p.vx) * 0.5; }
+    if (p.x > W - WALL - 8) { p.x = W - WALL - 8; p.vx = -Math.abs(p.vx) * 0.5; }
+    if (p.y < WATER_TOP + 8) { p.y = WATER_TOP + 8; p.vy = Math.abs(p.vy) * 0.5; }
+    if (p.y > FLOOR - 8) { p.y = FLOOR - 8; p.vy = -Math.abs(p.vy) * 0.4; }
+  }
+}
+
+function bindingsPossible() {
+  let freeAcid = false, freeDet = false, expScale = false, expPoo = false;
+  for (const d of dirt) {
+    if (!d.free || !d.exposed) continue;
+    if (d.type === "scale") expScale = true; else expPoo = true;
+  }
+  for (const c of chems) {
+    if (!c.free) continue;
+    if (c.type === "acid") freeAcid = true; else freeDet = true;
+  }
+  return (freeAcid && expScale) || (freeDet && expPoo);
+}
+
+// ---- drawing ----
+
+function draw() {
+  // tank interior: water
+  ctx.fillStyle = "#b9d8d6";
+  ctx.fillRect(0, 0, W, H);
+  // porcelain walls
+  ctx.fillStyle = "#f4f1ea";
+  ctx.fillRect(0, 0, WALL, H);
+  ctx.fillRect(W - WALL, 0, WALL, H);
+  ctx.fillRect(0, FLOOR, W, H - FLOOR);
+  ctx.fillStyle = "#d9d2c4";
+  ctx.fillRect(WALL - 5, 0, 5, H);
+  ctx.fillRect(W - WALL, 0, 5, H);
+  ctx.fillRect(WALL, FLOOR, W - 2 * WALL, 5);
+  // waterline
+  ctx.strokeStyle = "rgba(255,255,255,0.75)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(WALL, WATER_TOP);
+  ctx.lineTo(W - WALL, WATER_TOP);
+  ctx.stroke();
+
+  // loose dirt
+  for (const d of dirt) {
+    if (!d.free) continue;
+    ctx.fillStyle = d.col || (d.type === "scale" ? "#f2efe9" : "#8a5a33");
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, d.r * (d.fs || 1), 0, 6.2832);
+    ctx.fill();
+  }
+  // free chemicals
+  for (const c of chems) {
+    if (!c.free) continue;
+    ctx.fillStyle = c.type === "acid" ? "#7cfc00" : "#4aa3df";
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, CHEM_R * (c.fs || 1), 0, 6.2832);
+    ctx.fill();
+  }
+  // bound pairs: two-tone blob, always visible as particles
+  for (const p of pairs) {
+    const fs = p.fs || 1;
+    const rim = p.kind === "scale" ? "#7cfc00" : "#4aa3df";
+    const body = p.kind === "scale" ? "#efe6cf" : "#cdb9a0";
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 5.4 * fs, 0, 6.2832);
+    ctx.fill();
+    ctx.strokeStyle = rim;
+    ctx.lineWidth = Math.max(0.5, 1.6 * fs);
+    ctx.stroke();
+  }
+
+  // flush vortex: funnel spinning up in the middle of the suspension
+  if (phase === "flush") {
+    const cx = VORTEX_X, cy = VORTEX_Y;
+    const grow = Math.min(1, flushT / 0.8);
+    const rot = flushT * 6 * flushSpin * flushDir;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, 0.62);
+    // funnel mouth: dark core that widens as the flush pulls everything in
+    const mouth = 10 + 26 * grow;
+    ctx.fillStyle = "rgba(16,42,58,0.55)";
+    ctx.beginPath();
+    ctx.arc(0, 0, mouth, 0, 6.2832);
+    ctx.fill();
+    // three spiral arms of foam, winding outward
+    ctx.strokeStyle = "rgba(255,255,255,0.8)";
+    ctx.lineCap = "round";
+    for (let arm = 0; arm < 3; arm++) {
+      ctx.beginPath();
+      ctx.lineWidth = 2.4;
+      const a0 = rot + arm * 2.094;
+      for (let s = 0; s <= 12; s++) {
+        const t = s / 12;
+        const rr = (mouth + 6) + t * (60 * grow + 26);
+        const aa = a0 + t * 2.6 * flushDir;
+        const px = Math.cos(aa) * rr, py = Math.sin(aa) * rr;
+        if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    // soft blue swirl ring around the funnel
+    ctx.strokeStyle = "rgba(120,200,235,0.5)";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(0, 0, mouth + 34 * grow + 20, rot * 0.4, rot * 0.4 + 4.5);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // suspension line label
+  ctx.fillStyle = "rgba(20,33,42,0.35)";
+  ctx.font = "12px system-ui, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText("suspension", WALL + 8, SUSPEND_Y - 6);
+  ctx.fillText("waterline", WALL + 8, WATER_TOP - 6);
+}
+
+// ---- sound ----
+
+let actx = null;
+function audio() {
+  if (typeof window === "undefined") return null;
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    actx = new AC();
+  }
+  if (actx.state === "suspended") actx.resume();
+  return actx;
+}
+
+function noiseBuf(ac, dur) {
+  const n = Math.max(1, Math.floor(ac.sampleRate * dur));
+  const buf = ac.createBuffer(1, n, ac.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  return buf;
+}
+
+function sfxSquirt() {
+  const ac = audio();
+  if (!ac) return;
+  const src = ac.createBufferSource();
+  src.buffer = noiseBuf(ac, 0.1);
+  const bp = ac.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.value = 700 + Math.random() * 500;
+  bp.Q.value = 1.2;
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.05, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.1);
+  src.connect(bp).connect(g).connect(ac.destination);
+  src.start();
+}
+
+let lastBindSfx = -1;
+function sfxBind() {
+  const ac = audio();
+  if (!ac || simTime - lastBindSfx < 0.06) return;
+  lastBindSfx = simTime;
+  const o = ac.createOscillator();
+  o.type = "sine";
+  const f = 260 + Math.random() * 260;
+  o.frequency.setValueAtTime(f, ac.currentTime);
+  o.frequency.exponentialRampToValueAtTime(f * 0.6, ac.currentTime + 0.16);
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.05, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.16);
+  o.connect(g).connect(ac.destination);
+  o.start();
+  o.stop(ac.currentTime + 0.18);
+}
+
+function sfxFlush() {
+  const ac = audio();
+  if (!ac) return;
+  const src = ac.createBufferSource();
+  src.buffer = noiseBuf(ac, 2.0);
+  const lp = ac.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.setValueAtTime(1600, ac.currentTime);
+  lp.frequency.exponentialRampToValueAtTime(140, ac.currentTime + 1.8);
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.001, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.16, ac.currentTime + 0.25);
+  g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 1.9);
+  src.connect(lp).connect(g).connect(ac.destination);
+  src.start();
+}
+
+// ---- flush ----
+
+let flushT = 0, flushDir = 1, flushSpin = 1;
+
+function startFlush() {
+  phase = "flush";
+  flushT = 0;
+  flushDir = Math.random() < 0.5 ? -1 : 1;
+  flushSpin = 0.9 + Math.random() * 0.8;
+  overlay.classList.remove("show");
+  btnNew.disabled = true;
+  sfxFlush();
+}
+
+// everything left in the bowl is sucked into a spinning vortex that
+// opens in the middle of the suspension: particles circle the funnel,
+// spiral inward, shrink and drop into its core, clockwise or
+// counterclockwise per flush
+const VORTEX_X = W / 2;
+const VORTEX_Y = SUSPEND_Y + 85;
+
+function stepFlush(dt) {
+  flushT += dt;
+  // inward pull tuned so the farthest particle reaches the funnel in
+  // about two seconds
+  const pull = 55 + flushT * 100;
+  const sweep = p => Math.hypot(p.x - VORTEX_X, p.y - VORTEX_Y) > 15;
+  const spiral = p => {
+    // track the true spiral radius and angle: the funnel view squashes y
+    // for perspective, so measuring from the drawn position would shrink
+    // the radius faster than the pull
+    if (p.vr === undefined) {
+      p.vr = Math.hypot(p.x - VORTEX_X, p.y - VORTEX_Y);
+      p.va = Math.atan2((p.y - VORTEX_Y) / 0.8, p.x - VORTEX_X);
+    }
+    p.vr = Math.max(6, p.vr - pull * dt);
+    // spin speeds up as the radius shrinks, like a real vortex
+    const omega = (2.2 + flushT * 2.6) * (1 + Math.min(2.5, 120 / p.vr)) * flushSpin * flushDir;
+    p.va += omega * dt;
+    p.x = Math.max(WALL + 5, Math.min(W - WALL - 5, VORTEX_X + Math.cos(p.va) * p.vr));
+    p.y = Math.max(WATER_TOP + 4, Math.min(FLOOR - 4, VORTEX_Y + Math.sin(p.va) * p.vr * 0.8));
+    // particles shrink as they descend into the funnel
+    p.fs = Math.max(0.15, Math.min(1, (p.vr - 15) / 70));
+  };
+  for (const p of pairs) spiral(p);
+  for (const p of chems) if (p.free) spiral(p);
+  // the crust itself stays put: only what is suspended in the water
+  // goes down the funnel, so the same bowl carries into the next round
+  pairs = pairs.filter(sweep);
+  chems = chems.filter(c => !c.free || sweep(c));
+}
+
+// ---- loop ----
+
+let lastT = null;
+let statusTick = 0;
+
+function frame(t) {
+  requestAnimationFrame(frame);
+  if (lastT === null) { lastT = t; return; }
+  let dt = Math.min(0.05, (t - lastT) / 1000);
+  lastT = t;
+  if (phase === "run") {
+    const steps = speed;
+    const sdt = dt;
+    for (let s = 0; s < steps; s++) {
+      simTime += sdt;
+      stepChemicals(sdt);
+      stepPairs(sdt);
+    }
+    // the round ends when nothing is happening: no bind for a while and
+    // no cleaner still travelling toward a partner (with a hard cap so a
+    // wedged chem cannot stall the round forever)
+    const noProgress = simTime - lastBind;
+    const chemsWorking = chems.some(c => c.free && c.tgt &&
+      Math.hypot(c.tgt.x - c.x, c.tgt.y - c.y) > 30);
+    const stalled = simTime > 10 && noProgress > STALL_S &&
+      (!chemsWorking || noProgress > STALL_S + 20);
+    const timedOut = simTime > 90; // a turn lasts at most 1:30
+    if ((simTime > 2 && !bindingsPossible()) || stalled || timedOut) finish();
+    statusTick += dt;
+    if (statusTick > 0.25) { statusTick = 0; updateStatus(); }
+  } else if (phase === "flush") {
+    stepFlush(dt);
+    if (flushT > 2.0 || (!pairs.length && !chems.some(c => c.free))) {
+      nextRound();
+    }
+  }
+  draw();
+}
+
+// ---- input ----
+
+function holdButton(btn, kind) {
+  const down = e => { e.preventDefault(); if (phase === "prep") { holding = kind; squirt(kind); } };
+  const up = () => { holding = null; };
+  btn.addEventListener("pointerdown", down);
+  btn.addEventListener("pointerup", up);
+  btn.addEventListener("pointerleave", up);
+  btn.addEventListener("pointercancel", up);
+}
+holdButton(btnDet, "det");
+holdButton(btnAcid, "acid");
+// continuous stream while held
+setInterval(() => { if (holding) squirt(holding); }, 40);
+
+btnStart.addEventListener("click", startCleaning);
+// Flush bowl concludes the turn: everything unbound goes down as waste,
+// the crust stays, and the next turn begins on the same bowl. Once the
+// bowl is clean it becomes New bowl for a fresh game.
+btnNew.addEventListener("click", () => {
+  if (phase === "run") { totalBound += pairs.length; updateStatus(); startFlush(); }
+  else if (phase === "done") {
+    if (dirt.some(d => d.free)) startFlush();
+    else if (!inReport) showReport();
+    else buildBowl();
+  }
+});
+btnAgain.addEventListener("click", () => {
+  if (phase !== "done") return;
+  if (dirt.some(d => d.free)) startFlush();
+  else if (!inReport) showReport();
+  else buildBowl();
+});
+btnSpeed.addEventListener("click", () => {
+  speed = speed === 1 ? 2 : speed === 2 ? 4 : 1;
+  btnSpeed.textContent = "Speed " + speed + "×";
+});
+
+buildBowl();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
