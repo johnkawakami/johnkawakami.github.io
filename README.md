@@ -16,4 +16,5 @@ Converts between different object formats/dicts.
 A spreadsheet-like tool that performs calculations on markdown tables.
 
 ## [Shitstain Erosion Chemical Warfare](./toilet-rust.html)
+[![Shitstain Erosion Chemical Warfare](./images/erosion.png)](./toilet-rust.html)
 A particle-simulation toilet-cleaning game: dose detergent and acid to strip the layered crust, and end with zero unused chemicals.
