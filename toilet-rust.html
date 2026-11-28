@@ -238,6 +238,7 @@ let scaleTotal = 0, pooTotal = 0;
 // game-long totals: the score is every chemical that never bound,
 // across all rounds on the same bowl
 let totalSquirted = 0, totalBound = 0, roundNum = 1;
+let flushedWaste = 0;         // only counts once a flush carries it away
 let totalAcid = 0, totalDet = 0, inReport = false;
 
 function rand(a, b) { return a + Math.random() * (b - a); }
@@ -264,6 +265,7 @@ function buildBowl() {
   bumpSeed = rand(0, 100);
   totalSquirted = 0;
   totalBound = 0;
+  flushedWaste = 0;
   roundNum = 1;
   totalAcid = 0;
   totalDet = 0;
@@ -436,6 +438,8 @@ function nextRound() {
   lastBind = 0;
   settleAccum = 0;
   roundNum++;
+  // the flush just carried this round's free chemicals away: commit them
+  flushedWaste = totalSquirted - totalBound;
   phase = "prep";
   overlay.classList.remove("show");
   btnStart.disabled = false;
@@ -456,7 +460,7 @@ function fmtTime(s) {
 }
 
 function updateStatus() {
-  scoreVal.textContent = String(totalSquirted - totalBound);
+  scoreVal.textContent = String(flushedWaste);
   const freeA = chems.reduce((n, c) => n + (c.free && c.type === "acid" ? 1 : 0), 0);
   const freeD = chems.reduce((n, c) => n + (c.free && c.type === "det" ? 1 : 0), 0);
   const bound = pairs.length;
