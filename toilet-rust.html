@@ -245,6 +245,7 @@ let pairs = [];             // {x,y,vx,vy,kind:'scale'|'poo',a,b}
 let counts = { det: 0, acid: 0 };
 let simTime = 0;
 let lastBind = 0;           // simTime of the most recent binding
+let bindTimes = [];         // simTime of each bind, for the lift-rate tracker
 let settleAccum = 0;
 let holding = null;         // 'det' | 'acid' | null
 let scaleTotal = 0, pooTotal = 0;
@@ -274,6 +275,7 @@ function buildBowl() {
   counts = { det: 0, acid: 0 };
   simTime = 0;
   lastBind = 0;
+  bindTimes = [];
   settleAccum = 0;
   bumpSeed = rand(0, 100);
   totalSquirted = 0;
@@ -461,6 +463,7 @@ function nextRound() {
   counts = { det: 0, acid: 0 };
   simTime = 0;
   lastBind = 0;
+  bindTimes = [];
   settleAccum = 0;
   roundNum++;
   // the flush just carried this round's free chemicals away: commit them
@@ -685,6 +688,7 @@ function stepChemicals(dt) {
             c.free = false;
             dPart.free = false;
             lastBind = simTime;
+            bindTimes.push(simTime);
             pairs.push({
               x: (c.x + dPart.x) / 2, y: (c.y + dPart.y) / 2,
               vx: rand(-6, 6), vy: rand(-4, 0),
@@ -1459,11 +1463,15 @@ function arpTick() {
   o.start(t); o.stop(t + 0.16);
 }
 
+let emaRate = 0;
 function maybeArp() {
   const now = performance.now() / 1000;
   if (now < arpNext || now < arpUntil) return;
-  const busy = pairs.length + chems.filter(c => c.free).length;
-  if (busy < 6 || Math.random() > 0.02 + busy * 0.004) return;
+  while (bindTimes.length && simTime - bindTimes[0] > 4) bindTimes.shift();
+  const rate = bindTimes.length / 4;
+  emaRate = emaRate * 0.999 + rate * 0.001;
+  // fire on a burst of lifting: well above the recent average and busy
+  if (rate < 3 || rate < emaRate * 1.8) return;
   const lo = Math.random() * 3 | 0;
   let len = 7 + (Math.random() * 3 | 0);
   len = Math.min(len, PENT.length - lo);
