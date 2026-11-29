@@ -283,6 +283,7 @@ function buildBowl() {
   celebParts = [];
   celebCv.style.display = "none";
   flyCount = 0;
+  shakeUsed = false;
   roundNum = 1;
   totalAcid = 0;
   totalDet = 0;
@@ -476,7 +477,6 @@ function nextRound() {
   cntDet.textContent = "0";
   cntAcid.textContent = "0";
   updateStatus();
-  startCeleb();
 }
 
 function fmtTime(s) {
@@ -1331,7 +1331,8 @@ let shakeCool = -10;
 let flyCount = 0;
 
 function triggerShake() {
-  if (phase !== "run") return;
+  if (phase !== "run" || shakeUsed) return;
+  shakeUsed = true;
   shakeCool = performance.now() / 1000;
   const kick = p => {
     const a = Math.atan2((p.y - VORTEX_Y) / 0.8, p.x - VORTEX_X) +
