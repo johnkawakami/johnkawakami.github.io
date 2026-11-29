@@ -282,6 +282,7 @@ function buildBowl() {
   celebT = -1;
   celebParts = [];
   celebCv.style.display = "none";
+  flyCount = 0;
   roundNum = 1;
   totalAcid = 0;
   totalDet = 0;
@@ -393,6 +394,9 @@ function startCleaning() {
 
 function finish() {
   phase = "done";
+  for (const d of dirt) {
+    if (d.fly) { d.x = d.fly.x0; d.y = d.fly.y0; d.fly = null; flyCount--; }
+  }
   btnSpeed.disabled = true;
   totalBound += pairs.length;
   const remaining = dirt.reduce((n, d) => n + (d.free ? 1 : 0), 0);
@@ -551,7 +555,7 @@ function refreshExposureAround(dPart) {
 }
 
 function settleDirt() {
-  const loose = dirt.filter(d => d.free).sort((a, b) => b.y - a.y);
+  const loose = dirt.filter(d => d.free && !d.fly).sort((a, b) => b.y - a.y);
   for (const d of loose) {
     let y = d.y;
     const floorLimit = FLOOR - d.r;
@@ -1316,6 +1320,119 @@ function star5(c, r) {
   c.fill();
 }
 
+// ---- shake: rattle the phone and the crust rattles too ----
+
+// a sharp devicemotion spike triggers a shake: everything suspended
+// gets a swirl impulse, and a handful of surface flakes fly out into
+// the water for a moment — most fall back onto the crust, a few
+// dislodge for good
+
+let shakeCool = -10;
+let flyCount = 0;
+
+function triggerShake() {
+  if (phase !== "run") return;
+  shakeCool = performance.now() / 1000;
+  const kick = p => {
+    const a = Math.atan2((p.y - VORTEX_Y) / 0.8, p.x - VORTEX_X) +
+      (Math.random() - 0.5) * 1.6;
+    const sp = 90 + Math.random() * 130;
+    p.vx += Math.cos(a) * sp - Math.sin(a) * sp * 0.5;
+    p.vy += Math.sin(a) * sp * 0.7 + Math.cos(a) * sp * 0.5;
+  };
+  for (const p of pairs) kick(p);
+  for (const c of chems) if (c.free) kick(c);
+  // surface flakes take flight; just over half of them shake loose
+  const surf = dirt.filter(d => d.free && d.exposed && !d.fly);
+  for (let i = surf.length - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    [surf[i], surf[j]] = [surf[j], surf[i]];
+  }
+  const picked = surf.slice(0, Math.min(surf.length, 4 + (Math.random() * 8 | 0)));
+  for (const d of picked) {
+    const dx = d.x - VORTEX_X, dy = (d.y - VORTEX_Y) / 0.8;
+    d.fly = {
+      t: 0, dur: 0.8 + Math.random() * 0.7,
+      gone: Math.random() < 0.55,
+      x0: d.x, y0: d.y,
+      a0: Math.atan2(dy, dx),
+      r0: Math.max(6, Math.hypot(dx, dy)),
+      spin: (Math.random() < 0.5 ? -1 : 1) * (2.5 + Math.random() * 3),
+      out: 34 + Math.random() * 70,
+    };
+    flyCount++;
+  }
+  sfxShake();
+}
+
+function stepShake(dt) {
+  if (!flyCount) return;
+  let dislodged = false;
+  for (const d of dirt) {
+    if (!d.fly) continue;
+    if (!d.free) { d.fly = null; flyCount--; continue; }
+    const f = d.fly;
+    f.t += dt;
+    const u = Math.min(1, f.t / f.dur);
+    const arc = Math.sin(Math.PI * u);
+    // flying out: the radius grows and the angle winds around; falling
+    // back traces the same arc in reverse, landing where it started
+    const rr = f.r0 + (f.gone ? f.out * u : f.out * arc);
+    const aa = f.a0 + f.spin * (f.gone ? u : arc) * 1.8;
+    d.x = Math.max(WALL + 6, Math.min(W - WALL - 6,
+      VORTEX_X + Math.cos(aa) * rr));
+    d.y = Math.max(WATER_TOP + 6, Math.min(FLOOR - 6,
+      VORTEX_Y + Math.sin(aa) * rr * 0.8));
+    if (u >= 1) {
+      if (f.gone) { d.gone = true; dislodged = true; }
+      else { d.x = f.x0; d.y = f.y0; }
+      d.fly = null;
+      flyCount--;
+    }
+  }
+  if (dislodged) {
+    dirt = dirt.filter(d => !d.gone);
+    for (const c of chems) if (c.tgt && c.tgt.gone) c.tgt = null;
+    dirtGrid = new Array(GRID_COLS * GRID_ROWS);
+    for (const d of dirt) {
+      const gi = Math.floor(d.y / CELL) * GRID_COLS + Math.floor(d.x / CELL);
+      (dirtGrid[gi] || (dirtGrid[gi] = [])).push(d);
+    }
+    refreshAllExposure();
+  }
+}
+
+// rattle: a short pink-noise burst, sweeping down like the shake
+function sfxShake() {
+  const ac = audio();
+  if (!ac) return;
+  const t0 = ac.currentTime;
+  const src = ac.createBufferSource();
+  src.buffer = noiseBuf(ac, 0.5);
+  const bp = ac.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.Q.value = 1.1;
+  bp.frequency.setValueAtTime(900, t0);
+  bp.frequency.exponentialRampToValueAtTime(300, t0 + 0.45);
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.001, t0);
+  g.gain.exponentialRampToValueAtTime(0.11, t0 + 0.06);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.5);
+  src.connect(bp).connect(g).connect(ac.destination);
+  src.start();
+}
+
+if (typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("devicemotion", e => {
+    const a = e.accelerationIncludingGravity;
+    if (!a || a.x === null || a.x === undefined) return;
+    const mag = Math.hypot(a.x, a.y, a.z);
+    if (mag > 13 && performance.now() / 1000 - shakeCool > 1.5) {
+      triggerShake();
+    }
+  });
+}
+
 // ---- loop ----
 
 let lastT = null;
@@ -1352,6 +1469,7 @@ function frame(t) {
       nextRound();
     }
   }
+  if (phase === "run" || phase === "done") stepShake(dt);
   if (celebT >= 0 && phase !== "flush") stepCeleb(dt);
   draw();
   if (celebT >= 0) drawCeleb();
