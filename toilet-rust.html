@@ -1463,15 +1463,12 @@ function arpTick() {
   o.start(t); o.stop(t + 0.16);
 }
 
-let emaRate = 0;
 function maybeArp() {
   const now = performance.now() / 1000;
   if (now < arpNext || now < arpUntil) return;
-  while (bindTimes.length && simTime - bindTimes[0] > 4) bindTimes.shift();
-  const rate = bindTimes.length / 4;
-  emaRate = emaRate * 0.999 + rate * 0.001;
-  // fire on a burst of lifting: well above the recent average and busy
-  if (rate < 3 || rate < emaRate * 1.8) return;
+  while (bindTimes.length && simTime - bindTimes[0] > 2) bindTimes.shift();
+  // fire on a burst of lifting: more than 50 binds in the last 2 seconds
+  if (bindTimes.length <= 50) return;
   const lo = Math.random() * 3 | 0;
   let len = 7 + (Math.random() * 3 | 0);
   len = Math.min(len, PENT.length - lo);
