@@ -388,19 +388,19 @@ function finish() {
     // the bowl is clear: the game ends. The report holds the tally and
     // the New bowl button, so first offer the report itself
     ovTitle.textContent = "Bowl clean!";
-    ovScore.textContent = totalBound + " particles lifted";
-    ovDetail.textContent = "Every grain gone in " + roundNum +
-      (roundNum === 1 ? " round" : " rounds") + ".";
+    ovScore.textContent = totalBound + " used · 0 unused";
+    ovDetail.textContent = "Perfect dosing.";
     btnNew.disabled = false;
     btnNew.textContent = "Final report";
     btnAgain.textContent = "Final report";
   } else {
     // round over but grime remains: flush the water and keep working
     // the same bowl
+    const unused = freeAcid + freeDet;
     ovTitle.textContent = "Round " + roundNum + " done";
-    ovScore.textContent = cleaned + " lifted";
-    ovDetail.textContent = remaining + " grime left. " + freeAcid + " acid and " +
-      freeDet + " detergent flush away as waste.";
+    ovScore.textContent = cleaned + " used · " + unused + " unused";
+    ovDetail.textContent = unused === 0 ? "Nothing wasted." :
+      "Ratio " + (cleaned / unused).toFixed(1) + " to 1.";
     btnNew.disabled = false;
     btnNew.textContent = "Flush bowl";
     btnAgain.textContent = "Flush bowl";
@@ -412,17 +412,10 @@ function finish() {
 // the end-of-game tally, opened from the Bowl clean overlay
 function showReport() {
   const waste = totalSquirted - totalBound;
-  let verdict;
-  if (waste === 0) verdict = "Perfect dosing.";
-  else if (waste <= 16) verdict = "Close to a perfect dose.";
-  else if (waste <= 48) verdict = "Decent dosing, some waste.";
-  else verdict = "Off the mark: too much or too little of one chemical.";
   ovTitle.textContent = "Final report";
-  ovScore.textContent = waste + " unused flushed";
-  ovDetail.textContent = verdict + " " + roundNum +
-    (roundNum === 1 ? " round" : " rounds") + ", " + totalBound +
-    " lifted with " + totalSquirted + " chemicals (acid " + totalAcid +
-    ", detergent " + totalDet + ").";
+  ovScore.textContent = totalBound + " used · " + waste + " unused";
+  ovDetail.textContent = waste === 0 ? "Perfect dosing." :
+    "Ratio " + (totalBound / waste).toFixed(1) + " to 1.";
   inReport = true;
   btnNew.disabled = false;
   btnNew.textContent = "New bowl";
