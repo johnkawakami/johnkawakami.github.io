@@ -1434,6 +1434,40 @@ if (typeof window !== "undefined" && window.addEventListener) {
   });
 }
 
+// ---- synth arpeggiator ----
+let arpNext = 0, arpUntil = -1, arpStep = 0, arpPattern = [], arpTimer = null;
+function arpTick() {
+  if (arpStep >= arpPattern.length) { clearInterval(arpTimer); arpTimer = null; return; }
+  const f = arpPattern[arpStep++];
+  const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+  o.type = "sawtooth"; o.frequency.value = f;
+  lp.type = "lowpass"; lp.frequency.value = f * 3; lp.Q.value = 3;
+  const t = ac.currentTime;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.028, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0005, t + 0.14);
+  o.connect(lp); lp.connect(g); g.connect(ac.destination);
+  o.start(t); o.stop(t + 0.16);
+}
+
+function maybeArp() {
+  const now = performance.now() / 1000;
+  if (now < arpNext || now < arpUntil) return;
+  const busy = pairs.length + chems.filter(c => c.free).length;
+  if (busy < 6 || Math.random() > 0.02 + busy * 0.004) return;
+  const lo = Math.random() * 4 | 0;
+  const len = 5 + (Math.random() * 4 | 0);
+  arpPattern = [];
+  for (let i = 0; i < len; i++) arpPattern.push(PENT[Math.min(PENT.length - 1, lo + i)]);
+  if (Math.random() < 0.5) for (let i = len - 2; i >= 0; i--) arpPattern.push(PENT[Math.min(PENT.length - 1, lo + i)]);
+  const tempo = 105 + Math.random() * 55;
+  const dur = 1.2 + Math.random() * 1.8;
+  arpUntil = now + dur;
+  arpNext = arpUntil + 6 + Math.random() * 9;
+  arpStep = 0;
+  arpTimer = setInterval(arpTick, tempo);
+}
+
 // ---- loop ----
 
 let lastT = null;
@@ -1470,6 +1504,7 @@ function frame(t) {
       nextRound();
     }
   }
+  if (phase === "run") maybeArp();
   if (phase === "run" || phase === "done") stepShake(dt);
   if (celebT >= 0 && phase !== "flush") stepCeleb(dt);
   draw();
