@@ -380,6 +380,7 @@ function finish() {
   btnSpeed.disabled = true;
   totalBound += pairs.length;
   const remaining = dirt.reduce((n, d) => n + (d.free ? 1 : 0), 0);
+  if (remaining === 0) flushedWaste = totalSquirted - totalBound;
   const freeAcid = chems.reduce((n, c) => n + (c.free && c.type === "acid" ? 1 : 0), 0);
   const freeDet = chems.reduce((n, c) => n + (c.free && c.type === "det" ? 1 : 0), 0);
   const cleaned = pairs.length;
