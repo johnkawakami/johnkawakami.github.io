@@ -76,6 +76,15 @@
     height: auto;
     touch-action: none;
   }
+  #celeb {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    display: none;
+    z-index: 50;
+  }
   #overlay {
     position: absolute;
     inset: 0;
@@ -169,6 +178,7 @@
       <p><button id="btnAgain">New bowl</button></p>
     </div></div>
   </div>
+  <canvas id="celeb"></canvas>
   <div class="controls">
     <button id="btnDet">Detergent</button><span class="count" id="cntDet">0</span>
     <button id="btnAcid">Acid</button><span class="count" id="cntAcid">0</span>
@@ -190,6 +200,9 @@
 
 const canvas = document.getElementById("c");
 const ctx = canvas.getContext("2d");
+const celebCv = document.getElementById("celeb");
+const cctx = celebCv.getContext("2d");
+let celebW = 0, celebH = 0;
 const W = canvas.width, H = canvas.height;
 
 const WALL = 46;            // inner wall x positions: WALL and W-WALL
@@ -268,6 +281,7 @@ function buildBowl() {
   flushedWaste = 0;
   celebT = -1;
   celebParts = [];
+  celebCv.style.display = "none";
   roundNum = 1;
   totalAcid = 0;
   totalDet = 0;
@@ -818,39 +832,6 @@ function draw() {
     }
   }
 
-  // celebration: the funnel runs in reverse, spewing rainbows and stars
-  if (celebT >= 0) {
-    const cx = VORTEX_X, cy = VORTEX_Y;
-    const grow = Math.min(1, celebT / 0.6);
-    const fade = celebT > 4 ? Math.max(0, 1 - (celebT - 4)) : 1;
-    // rainbow funnel mouth: concentric arcs spinning outward
-    ctx.save();
-    ctx.globalAlpha = fade;
-    ctx.lineCap = "round";
-    for (let r = 0; r < 5; r++) {
-      ctx.strokeStyle = "hsl(" + ((celebT * 90 + r * 60) % 360) + ",80%,60%)";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(cx, cy, (14 + r * 11) * grow,
-        celebT * 2.4 + r * 1.1, celebT * 2.4 + r * 1.1 + 4.4);
-      ctx.stroke();
-    }
-    ctx.restore();
-    // rainbow droplets and stars spiraling out of the mouth
-    for (const p of celebParts) {
-      const x = cx + Math.cos(p.va) * p.vr;
-      const y = cy + Math.sin(p.va) * p.vr * 0.8;
-      ctx.save();
-      ctx.globalAlpha = fade * Math.max(0, 1 - p.life / 3.5);
-      ctx.translate(x, y);
-      ctx.rotate(p.va + celebT * 3);
-      ctx.fillStyle = "hsl(" + p.hue + ",85%," + (p.star ? 62 : 58) + "%)";
-      if (p.star) star5(ctx, 4.5);
-      else { ctx.beginPath(); ctx.arc(0, 0, 3.4, 0, 6.2832); ctx.fill(); }
-      ctx.restore();
-    }
-  }
-
   // suspension line label
   ctx.fillStyle = "rgba(20,33,42,0.35)";
   ctx.font = "12px system-ui, sans-serif";
@@ -1248,12 +1229,24 @@ let celebParts = [];
 function startCeleb() {
   celebT = 0;
   celebParts = [];
+  const dpr = window.devicePixelRatio || 1;
+  celebW = window.innerWidth;
+  celebH = window.innerHeight;
+  celebCv.width = Math.round(celebW * dpr);
+  celebCv.height = Math.round(celebH * dpr);
+  celebCv.style.display = "block";
+  cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   sfxCeleb();
 }
 
 function stepCeleb(dt) {
   celebT += dt;
-  if (celebT > 5) { celebT = -1; celebParts = []; return; }
+  if (celebT > 5) {
+    celebT = -1;
+    celebParts = [];
+    celebCv.style.display = "none";
+    return;
+  }
   // spew eases off near the end so the funnel can wind down
   const rate = celebT < 3.2 ? 5 : 2;
   for (let i = 0; i < rate; i++) {
@@ -1273,6 +1266,41 @@ function stepCeleb(dt) {
     p.va += p.spin * (1 + 90 / p.vr) * dt;
   }
   celebParts = celebParts.filter(p => p.vr < 330 && p.life < 4);
+}
+
+function drawCeleb() {
+  const cw = celebW, ch = celebH;
+  const cx = cw / 2, cy = ch / 2;
+  const k = Math.min(cw, ch) / 420;
+  const grow = Math.min(1, celebT / 0.6);
+  const fade = celebT > 4 ? Math.max(0, 1 - (celebT - 4)) : 1;
+  cctx.clearRect(0, 0, cw, ch);
+  // rainbow funnel mouth: concentric arcs spinning outward
+  cctx.save();
+  cctx.globalAlpha = fade;
+  cctx.lineCap = "round";
+  for (let r = 0; r < 5; r++) {
+    cctx.strokeStyle = "hsl(" + ((celebT * 90 + r * 60) % 360) + ",80%,60%)";
+    cctx.lineWidth = 5 * k;
+    cctx.beginPath();
+    cctx.arc(cx, cy, (16 + r * 13) * grow * k,
+      celebT * 2.4 + r * 1.1, celebT * 2.4 + r * 1.1 + 4.4);
+    cctx.stroke();
+  }
+  cctx.restore();
+  // rainbow droplets and stars spiraling out of the mouth
+  for (const p of celebParts) {
+    const x = cx + Math.cos(p.va) * p.vr * k * 1.4;
+    const y = cy + Math.sin(p.va) * p.vr * 0.8 * k * 1.4;
+    cctx.save();
+    cctx.globalAlpha = fade * Math.max(0, 1 - p.life / 3.5);
+    cctx.translate(x, y);
+    cctx.rotate(p.va + celebT * 3);
+    cctx.fillStyle = "hsl(" + p.hue + ",85%," + (p.star ? 62 : 58) + "%)";
+    if (p.star) star5(cctx, 5.5 * k);
+    else { cctx.beginPath(); cctx.arc(0, 0, 4 * k, 0, 6.2832); cctx.fill(); }
+    cctx.restore();
+  }
 }
 
 function star5(c, r) {
@@ -1326,6 +1354,7 @@ function frame(t) {
     stepCeleb(dt);
   }
   draw();
+  if (celebT >= 0) drawCeleb();
 }
 
 // ---- input ----
