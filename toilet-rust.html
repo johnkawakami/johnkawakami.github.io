@@ -472,6 +472,7 @@ function nextRound() {
   cntDet.textContent = "0";
   cntAcid.textContent = "0";
   updateStatus();
+  startCeleb();
 }
 
 function fmtTime(s) {
@@ -1350,9 +1351,8 @@ function frame(t) {
     if (flushT > 2.0 || (!pairs.length && !chems.some(c => c.free))) {
       nextRound();
     }
-  } else if (phase === "done" && celebT >= 0) {
-    stepCeleb(dt);
   }
+  if (celebT >= 0 && phase !== "flush") stepCeleb(dt);
   draw();
   if (celebT >= 0) drawCeleb();
 }
