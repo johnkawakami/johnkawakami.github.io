@@ -387,9 +387,12 @@ function finish() {
   if (remaining === 0) {
     // the bowl is clear: the game ends. The report holds the tally and
     // the New bowl button, so first offer the report itself
+    const unused = totalSquirted - totalBound;
     ovTitle.textContent = "Bowl clean!";
-    ovScore.textContent = totalBound + " used · 0 unused";
-    ovDetail.textContent = "Perfect dosing.";
+    ovScore.textContent = totalBound + " used · " + unused + " unused";
+    ovDetail.textContent = unused === 0 ? "Perfect dosing." :
+      totalBound === 0 ? "Nothing used." :
+      "Ratio " + (unused / totalBound * 100).toFixed(1) + "%";
     btnNew.disabled = false;
     btnNew.textContent = "Final report";
     btnAgain.textContent = "Final report";
@@ -413,6 +416,10 @@ function finish() {
 // the end-of-game tally, opened from the Bowl clean overlay
 function showReport() {
   const waste = totalSquirted - totalBound;
+  // game over: write off any chemicals still floating in the clean bowl
+  // so the scoreboard matches this report
+  flushedWaste = waste;
+  updateStatus();
   ovTitle.textContent = "Final report";
   ovScore.textContent = totalBound + " used · " + waste + " unused";
   ovDetail.textContent = waste === 0 ? "Perfect dosing." :
