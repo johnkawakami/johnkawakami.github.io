@@ -12,13 +12,13 @@
 <meta name="twitter:image" content="https://johnkawakami.github.io/images/erosion.png">
 <style>
   :root {
-    --bg: #14212a;
+    --bg: #0e1a24;
     --panel: #1d303b;
     --ink: #e8f1f2;
     --ink-soft: #9db4bc;
     --hairline: #2e4653;
     --detergent: #4aa3df;
-    --acid: #7cfc00;
+    --acid: #ffe600;
     --scale: #f2efe9;
     --poo: #8a5a33;
     --good: #6fbf8f;
@@ -789,7 +789,7 @@ function draw() {
   // free chemicals
   for (const c of chems) {
     if (!c.free) continue;
-    ctx.fillStyle = c.type === "acid" ? "#7cfc00" : "#4aa3df";
+    ctx.fillStyle = c.type === "acid" ? "#ffe600" : "#4aa3df";
     ctx.beginPath();
     ctx.arc(c.x, c.y, CHEM_R * (c.fs || 1), 0, 6.2832);
     ctx.fill();
@@ -797,7 +797,7 @@ function draw() {
   // bound pairs: two-tone blob, always visible as particles
   for (const p of pairs) {
     const fs = p.fs || 1;
-    const rim = p.kind === "scale" ? "#7cfc00" : "#4aa3df";
+    const rim = p.kind === "scale" ? "#ffe600" : "#4aa3df";
     const body = p.kind === "scale" ? "#efe6cf" : "#cdb9a0";
     ctx.fillStyle = body;
     ctx.beginPath();
