@@ -1265,22 +1265,28 @@ function stepCeleb(dt) {
   // spew eases off near the end so the funnel can wind down
   const rate = celebT < 3.2 ? 5 : 2;
   for (let i = 0; i < rate; i++) {
+    const star = Math.random() < 0.35;
     celebParts.push({
-      vr: 12 + Math.random() * 10,
+      vr: star ? 50 + Math.random() * 50 : 12 + Math.random() * 10,
       va: Math.random() * 6.2832,
       hue: Math.random() * 360,
-      star: Math.random() < 0.3,
+      star,
       spin: (Math.random() * 1.6 + 1.2) * (Math.random() < 0.5 ? -1 : 1),
       life: 0,
     });
   }
   for (const p of celebParts) {
     p.life += dt;
-    // reverse vortex: particles spiral outward, slowing as they go
-    p.vr += (150 - p.vr * 0.9) * dt;
+    if (p.star) {
+      // stars shoot out of the mouth and fly off screen
+      p.vr += (420 - p.vr * 0.55) * dt;
+    } else {
+      // reverse vortex: droplets spiral outward, slowing as they go
+      p.vr += (150 - p.vr * 0.9) * dt;
+    }
     p.va += p.spin * (1 + 90 / p.vr) * dt;
   }
-  celebParts = celebParts.filter(p => p.vr < 330 && p.life < 4);
+  celebParts = celebParts.filter(p => (p.star ? p.vr < 1500 : p.vr < 330) && p.life < 4);
 }
 
 function drawCeleb() {
@@ -1312,7 +1318,7 @@ function drawCeleb() {
     cctx.translate(x, y);
     cctx.rotate(p.va + celebT * 3);
     cctx.fillStyle = "hsl(" + p.hue + ",85%," + (p.star ? 62 : 58) + "%)";
-    if (p.star) star5(cctx, 5.5 * k);
+    if (p.star) star5(cctx, 8 * k);
     else { cctx.beginPath(); cctx.arc(0, 0, 4 * k, 0, 6.2832); cctx.fill(); }
     cctx.restore();
   }
