@@ -407,15 +407,15 @@ function finish() {
   const cleaned = pairs.length;
   const waste = totalSquirted - totalBound;
   if (remaining === 0) {
-    // the bowl is clear: the game ends. The report holds the tally and
-    // the New bowl button, so first offer the report itself
-    const unused = totalSquirted - totalBound;
-    if (totalBound > 0 && unused / totalBound < 0.1) startCeleb();
+    // the bowl is clear: the game ends. Report the last round like any
+    // other; the Final report button holds the whole-game tally
+    const unused = freeAcid + freeDet;
+    if (totalBound > 0 && waste / totalBound < 0.1) startCeleb();
     ovTitle.textContent = "Bowl clean!";
-    ovScore.textContent = totalBound + " used · " + unused + " unused";
+    ovScore.textContent = cleaned + " used · " + unused + " unused";
     ovDetail.textContent = unused === 0 ? "Perfect dosing." :
-      totalBound === 0 ? "Nothing used." :
-      "Ratio " + (unused / totalBound * 100).toFixed(1) + "%";
+      cleaned === 0 ? "Nothing used." :
+      "Ratio " + (unused / cleaned * 100).toFixed(1) + "%";
     btnNew.disabled = false;
     btnNew.textContent = "Final report";
     btnAgain.textContent = "Final report";
