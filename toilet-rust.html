@@ -247,8 +247,8 @@ const PAL = {
   pooTints: ["#8a5a33", "#7c4f2c", "#6f4527"],
 };
 
-// particle shape, cycled by the Colors button: round, square, triangle, star
-const SHAPES = ["round", "square", "triangle", "star"];
+// particle shape, cycled by the Colors button
+const SHAPES = ["round", "square", "triangle", "star", "fish", "smile", "x", "hash", "leaf", "thumb"];
 let shapeIdx = 0;
 function shapePath(c, x, y, r) {
   const kind = SHAPES[shapeIdx % SHAPES.length];
@@ -264,13 +264,54 @@ function shapePath(c, x, y, r) {
       if (i) c.lineTo(px, py); else c.moveTo(px, py);
     }
     c.closePath();
-  } else {
+  } else if (kind === "star") {
     for (let i = 0; i < 10; i++) {
       const rr = i % 2 ? r * 0.55 : r * 1.3;
       const a = -Math.PI / 2 + i * Math.PI / 5;
       const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
       if (i) c.lineTo(px, py); else c.moveTo(px, py);
     }
+    c.closePath();
+  } else if (kind === "fish") {
+    c.ellipse(x - r * 0.15, y, r * 0.95, r * 0.6, 0, 0, 6.2832);
+    c.moveTo(x + r * 0.75, y);
+    c.lineTo(x + r * 1.35, y - r * 0.55);
+    c.lineTo(x + r * 1.35, y + r * 0.55);
+    c.closePath();
+    c.moveTo(x - r * 0.45, y - r * 0.18);
+    c.arc(x - r * 0.45, y - r * 0.18, r * 0.13, 0, 6.2832, true);
+  } else if (kind === "smile") {
+    c.arc(x, y, r * 0.95, 0, 6.2832);
+    c.moveTo(x - r * 0.38, y - r * 0.28);
+    c.arc(x - r * 0.38, y - r * 0.28, r * 0.14, 0, 6.2832, true);
+    c.moveTo(x + r * 0.38, y - r * 0.28);
+    c.arc(x + r * 0.38, y - r * 0.28, r * 0.14, 0, 6.2832, true);
+    c.moveTo(x - r * 0.45, y + r * 0.15);
+    c.arc(x, y + r * 0.05, r * 0.55, 0.35, 2.79);
+  } else if (kind === "x") {
+    c.save(); c.translate(x, y); c.rotate(0.7854);
+    c.rect(-r * 0.95, -r * 0.22, r * 1.9, r * 0.44);
+    c.rect(-r * 0.22, -r * 0.95, r * 0.44, r * 1.9);
+    c.restore();
+  } else if (kind === "hash") {
+    c.rect(x - r * 0.5, y - r * 0.95, r * 0.16, r * 1.9);
+    c.rect(x + r * 0.34, y - r * 0.95, r * 0.16, r * 1.9);
+    c.rect(x - r * 0.95, y - r * 0.5, r * 1.9, r * 0.16);
+    c.rect(x - r * 0.95, y + r * 0.34, r * 1.9, r * 0.16);
+  } else if (kind === "leaf") {
+    c.moveTo(x, y - r * 1.2);
+    c.quadraticCurveTo(x + r * 1.1, y - r * 0.3, x, y + r * 1.2);
+    c.quadraticCurveTo(x - r * 1.1, y - r * 0.3, x, y - r * 1.2);
+    c.closePath();
+  } else if (kind === "thumb") {
+    c.moveTo(x - r * 0.9, y + r * 0.9);
+    c.lineTo(x - r * 0.9, y - r * 0.1);
+    c.lineTo(x - r * 0.25, y - r * 0.35);
+    c.quadraticCurveTo(x - r * 0.05, y - r * 1.25, x + r * 0.3, y - r * 1.15);
+    c.quadraticCurveTo(x + r * 0.55, y - r * 1.05, x + r * 0.4, y - r * 0.35);
+    c.lineTo(x + r * 0.85, y - r * 0.3);
+    c.quadraticCurveTo(x + r * 1.05, y - r * 0.25, x + r * 1.0, y + r * 0.05);
+    c.quadraticCurveTo(x + r * 0.95, y + r * 0.9, x - r * 0.9, y + r * 0.9);
     c.closePath();
   }
 }
