@@ -183,6 +183,7 @@
     <button id="btnStart">Start</button>
     <button id="btnSpeed">Speed 1×</button>
     <button id="btnColors">Colors</button>
+    <button id="btnShake">Shake</button>
     <button id="btnNew">New bowl</button>
   </div>
   <div id="status"></div>
@@ -230,7 +231,7 @@ const MAX_CHEMS = 3000;
 const el = id => document.getElementById(id);
 const btnDet = el("btnDet"), btnAcid = el("btnAcid"), btnStart = el("btnStart");
 const btnSpeed = el("btnSpeed"), btnNew = el("btnNew"), btnAgain = el("btnAgain");
-const btnColors = el("btnColors");
+const btnColors = el("btnColors"), btnShake = el("btnShake");
 const cntDet = el("cntDet"), cntAcid = el("cntAcid");
 const statusEl = el("status");
 const scoreVal = el("scoreVal");
@@ -433,6 +434,7 @@ function buildBowl() {
   btnDet.disabled = false;
   btnAcid.disabled = false;
   btnSpeed.disabled = true;
+  btnShake.disabled = true;
   btnNew.disabled = true;
   btnNew.textContent = "Flush bowl";
   btnAgain.textContent = "Flush bowl";
@@ -470,6 +472,7 @@ function startCleaning() {
   btnDet.disabled = true;
   btnAcid.disabled = true;
   btnSpeed.disabled = false;
+  btnShake.disabled = shakeUsed;
   btnNew.disabled = false; // Flush bowl can interrupt the turn
   holding = null;
 }
@@ -480,6 +483,7 @@ function finish() {
     if (d.fly) { d.x = d.fly.x0; d.y = d.fly.y0; d.fly = null; flyCount--; }
   }
   btnSpeed.disabled = true;
+  btnShake.disabled = true;
   totalBound += pairs.length;
   const remaining = dirt.reduce((n, d) => n + (d.free ? 1 : 0), 0);
   if (remaining === 0) flushedWaste = totalSquirted - totalBound;
@@ -553,6 +557,7 @@ function nextRound() {
   btnDet.disabled = false;
   btnAcid.disabled = false;
   btnSpeed.disabled = true;
+  btnShake.disabled = true;
   btnNew.disabled = true;
   btnNew.textContent = "Flush bowl";
   btnAgain.textContent = "Flush bowl";
@@ -1436,6 +1441,7 @@ let flyCount = 0;
 function triggerShake() {
   if (phase !== "run" || shakeUsed) return;
   shakeUsed = true;
+  btnShake.disabled = true;
   shakeCool = performance.now() / 1000;
   const kick = p => {
     const a = Math.atan2((p.y - VORTEX_Y) / 0.8, p.x - VORTEX_X) +
@@ -1634,6 +1640,7 @@ holdButton(btnAcid, "acid");
 setInterval(() => { if (holding) squirt(holding); }, 40);
 
 btnStart.addEventListener("click", startCleaning);
+btnShake.addEventListener("click", triggerShake);
 // Flush bowl concludes the turn: everything unbound goes down as waste,
 // the crust stays, and the next turn begins on the same bowl. Once the
 // bowl is clean it becomes New bowl for a fresh game.
