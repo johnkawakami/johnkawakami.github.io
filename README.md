@@ -17,3 +17,6 @@ A spreadsheet-like tool that performs calculations on markdown tables.
 
 ## [Toilet Scale Erosion Game](./toilet-rust.html)
 A particle-simulation toilet-cleaning game: dose detergent and acid to strip the layered crust, and end with zero unused chemicals.
+
+## [Election Game](./election.html)
+Canvass neighborhoods to find voters who support your issue, then decide whether to push for the ballot or cut your losses.
