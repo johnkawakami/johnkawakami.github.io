@@ -619,7 +619,11 @@ function renderResults() {
   app.appendChild(again);
 }
 
+var prevPhase = null;
 function render() {
+  var sx = window.scrollX, sy = window.scrollY;
+  var keepScroll = phase === prevPhase;
+  prevPhase = phase;
   hideTip();
   if (phase !== "play") document.body.style.paddingTop = "";
   if (phase === "start") renderStart();
@@ -628,6 +632,8 @@ function render() {
   else if (phase === "push") renderPush();
   else if (phase === "results") renderResults();
   else if (phase === "over") renderResults();
+  if (keepScroll) window.scrollTo(sx, sy);
+  else window.scrollTo(0, 0);
 }
 
 window.addEventListener("resize", function () {
