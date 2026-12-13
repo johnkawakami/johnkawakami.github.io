@@ -39,13 +39,14 @@
   }
   .hud b { font-weight: 600; }
   .sticky-top {
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
+    right: 0;
     z-index: 5;
     background: var(--paper);
-    padding: 8px 0 10px;
+    padding: 8px 16px 10px;
     border-bottom: 1px solid var(--hairline);
-    margin-bottom: 12px;
   }
   button {
     font: inherit;
@@ -381,6 +382,7 @@ function renderPlay() {
     top.appendChild(early);
   }
   app.appendChild(top);
+  document.body.style.paddingTop = (top.offsetHeight + 20) + "px";
   app.appendChild(renderBoard());
   app.appendChild(el("p", "sub", "Click a block to canvass it: some voters are revealed and support for your issue there grows by 25% of its remaining opponents-and-neutrals. Canvassing an already-canvassed block reveals 20% more of its unknown voters. Hover a revealed letter to see the voter."));
 }
@@ -607,6 +609,7 @@ function renderResults() {
 
 function render() {
   hideTip();
+  if (phase !== "play") document.body.style.paddingTop = "";
   if (phase === "start") renderStart();
   else if (phase === "play") renderPlay();
   else if (phase === "decision") renderDecision();
@@ -614,6 +617,13 @@ function render() {
   else if (phase === "results") renderResults();
   else if (phase === "over") renderResults();
 }
+
+window.addEventListener("resize", function () {
+  if (phase === "play") {
+    var t = document.querySelector(".sticky-top");
+    if (t) document.body.style.paddingTop = (t.offsetHeight + 20) + "px";
+  }
+});
 
 render();
 </script>
