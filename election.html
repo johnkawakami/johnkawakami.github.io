@@ -161,6 +161,7 @@ var COST_BALLOT = 150;
 var COST_GOTV = 5;
 var COST_LIST = 0.5;
 var COST_MAILER = 3;
+var COST_CANVASS = 25;
 
 var FOR = "for", NEU = "neutral", AGA = "against";
 var TOWARD = {};
@@ -264,6 +265,8 @@ function blockSupportFrac(nb, b) {
 }
 
 function canvass(nb, b) {
+  if (budget < COST_CANVASS) return;
+  budget -= COST_CANVASS;
   var vs = blockVoters(nb, b);
   var hidden = vs.filter(function (v) { return !v.revealed; });
   var canvassedBefore = vs.some(function (v) { return v.revealed; });
@@ -388,7 +391,7 @@ function renderPlay() {
   app.innerHTML = "";
   var top = el("div", "sticky-top");
   top.appendChild(renderHud());
-  if (turn >= EARLY_DECISION && turn < MAX_TURNS) {
+  if ((turn >= EARLY_DECISION || budget < COST_CANVASS) && turn < MAX_TURNS) {
     var early = el("button", null, "Go to the campaign decision");
     early.addEventListener("click", function () { phase = "decision"; render(); });
     top.appendChild(early);
@@ -396,7 +399,7 @@ function renderPlay() {
   app.appendChild(top);
   document.body.style.paddingTop = (top.offsetHeight + 20) + "px";
   app.appendChild(renderBoard());
-  app.appendChild(el("p", "sub", "Click a block to canvass it: some voters are revealed and support for your issue there grows by 25% of its remaining opponents-and-neutrals. Canvassing an already-canvassed block reveals 20% more of its unknown voters. Hover a revealed letter to see the voter."));
+  app.appendChild(el("p", "sub", "Click a block to canvass it for " + money(COST_CANVASS) + ": some voters are revealed and support for your issue there grows by 25% of its remaining opponents-and-neutrals. Canvassing an already-canvassed block reveals 20% more of its unknown voters. Hover a revealed letter to see the voter."));
 }
 
 function filterOptions(attr) {
