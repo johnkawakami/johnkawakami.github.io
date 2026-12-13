@@ -406,12 +406,14 @@ function filterOptions(attr) {
   if (attr === "Race") return RACES;
   if (attr === "Ethnicity") return ETHNICITIES;
   if (attr === "Age cluster") return CLUSTERS;
+  if (attr === "Neighborhood") return [1, 2, 3, 4].map(function (n) { return "Neighborhood " + n; });
   return ["frequent", "infrequent"];
 }
 function attrOf(v, attr) {
   if (attr === "Race") return v.race;
   if (attr === "Ethnicity") return v.eth;
   if (attr === "Age cluster") return v.cluster;
+  if (attr === "Neighborhood") return "Neighborhood " + (v.nb + 1);
   return v.fv ? "frequent" : "infrequent";
 }
 function matchCount(attr1, val1, attr2, val2) {
@@ -440,7 +442,7 @@ function renderDecision() {
 function filterSelect() {
   var wrap = el("span", null);
   var attr = el("select");
-  ["Race", "Ethnicity", "Age cluster", "Frequent voter"].forEach(function (a) {
+  ["Race", "Ethnicity", "Age cluster", "Neighborhood", "Frequent voter"].forEach(function (a) {
     var o = el("option", null, a); o.value = a; attr.appendChild(o);
   });
   var val = el("select");
@@ -503,7 +505,7 @@ function renderPush() {
     function upd3() {
       var a = f1.getAttrs(), b = f2.getAttrs();
       var n = matchCount(a[0], a[1], b[0], b[1]);
-      cost3.textContent = n + " matching voters × " + money(COST_LIST) + " = " + money(n * COST_LIST) + ". Reveals them and moves 20% a step toward you.";
+      cost3.textContent = n + " matching voters × " + money(COST_LIST) + " = " + money(n * COST_LIST) + ". Reveals them and moves 15% a step toward you.";
       b3.disabled = n * COST_LIST > budget;
     }
     f1.querySelector("select").addEventListener("change", upd3);
@@ -518,7 +520,7 @@ function renderPush() {
       budget -= matched.length * COST_LIST;
       matched.forEach(function (v) {
         v.revealed = true;
-        if (v.pos[ourIssue] !== FOR && Math.random() < 0.2) v.pos[ourIssue] = TOWARD[v.pos[ourIssue]];
+        if (v.pos[ourIssue] !== FOR && Math.random() < 0.15) v.pos[ourIssue] = TOWARD[v.pos[ourIssue]];
       });
       push.list = true;
       render();
@@ -539,7 +541,7 @@ function renderPush() {
     function upd4() {
       var a = f4.getAttrs();
       var n = voters.filter(function (v) { return attrOf(v, a[0]) === a[1]; }).length;
-      cost4.textContent = n + " recipients × " + money(COST_MAILER) + " = " + money(n * COST_MAILER) + ". Moves 40% of recipients a step toward you.";
+      cost4.textContent = n + " recipients × " + money(COST_MAILER) + " = " + money(n * COST_MAILER) + ". Moves 30% of recipients a step toward you.";
       b4.disabled = n * COST_MAILER > budget;
     }
     f4.querySelector("select").addEventListener("change", upd4);
@@ -550,7 +552,7 @@ function renderPush() {
       if (matched.length * COST_MAILER > budget) return;
       budget -= matched.length * COST_MAILER;
       matched.forEach(function (v) {
-        if (v.pos[ourIssue] !== FOR && Math.random() < 0.4) v.pos[ourIssue] = TOWARD[v.pos[ourIssue]];
+        if (v.pos[ourIssue] !== FOR && Math.random() < 0.3) v.pos[ourIssue] = TOWARD[v.pos[ourIssue]];
       });
       push.mailers = true;
       render();
