@@ -38,6 +38,15 @@
     background: #fff;
   }
   .hud b { font-weight: 600; }
+  .sticky-top {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--paper);
+    padding: 8px 0 10px;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 12px;
+  }
   button {
     font: inherit;
     font-size: 14px;
@@ -188,6 +197,15 @@ function makeVoters() {
   var id = 0;
   var raceLean = { "White": 0.42, "Black": 0.68, "Latino": 0.58, "Asian": 0.5, "Mixed": 0.55 };
   var clusterLean = { "18-29": 0.1, "30-44": 0.04, "45-59": 0, "60+": -0.06 };
+  var neighLean = [];
+  var blockLean = [];
+  for (var nb0 = 0; nb0 < 4; nb0++) {
+    neighLean.push(Math.random() * 0.24 - 0.12);
+    blockLean.push([]);
+    for (var b0 = 0; b0 < 16; b0++) {
+      blockLean[nb0].push(Math.random() * 0.16 - 0.08);
+    }
+  }
   for (var nb = 0; nb < 4; nb++) {
     for (var b = 0; b < 16; b++) {
       for (var v = 0; v < 16; v++) {
@@ -195,7 +213,9 @@ function makeVoters() {
         var eth = pick(ETHNICITIES);
         var age = 18 + ri(73);
         var cluster = age <= 29 ? "18-29" : age <= 44 ? "30-44" : age <= 59 ? "45-59" : "60+";
-        var lean = raceLean[race] + clusterLean[cluster] + (eth === "Hispanic" ? 0.04 : 0) + (Math.random() * 0.24 - 0.12);
+        var lean = raceLean[race] + clusterLean[cluster] + (eth === "Hispanic" ? 0.04 : 0)
+          + neighLean[nb] + blockLean[nb][b]
+          + (Math.random() * 0.24 - 0.12);
         lean = Math.max(0.15, Math.min(0.8, lean));
         var pos = ISSUES.map(function () { return stance(lean); });
         voters.push({
@@ -238,7 +258,11 @@ function blockSupportFrac(nb, b) {
 function canvass(nb, b) {
   var vs = blockVoters(nb, b);
   var hidden = vs.filter(function (v) { return !v.revealed; });
-  shuffle(hidden).slice(0, REVEAL_PER_CANVASS).forEach(function (v) { v.revealed = true; });
+  var canvassedBefore = vs.some(function (v) { return v.revealed; });
+  var n = canvassedBefore
+    ? Math.max(1, Math.round(hidden.length * 0.2))
+    : Math.min(REVEAL_PER_CANVASS, hidden.length);
+  shuffle(hidden).slice(0, n).forEach(function (v) { v.revealed = true; });
   var movable = vs.filter(function (v) { return v.pos[ourIssue] !== FOR; });
   var k = Math.round(movable.length * 0.25);
   shuffle(movable).slice(0, k).forEach(function (v) { v.pos[ourIssue] = TOWARD[v.pos[ourIssue]]; });
@@ -287,8 +311,9 @@ function renderBoard() {
     for (var b = 0; b < 16; b++) {
       var block = el("div", "block");
       var vs = blockVoters(nb, b);
-      var allRevealed = vs.every(function (v) { return v.revealed; });
-      if (allRevealed) block.classList.add("canvassed");
+      var anyRevealed = vs.some(function (v) { return v.revealed; });
+      var anyHidden = vs.some(function (v) { return !v.revealed; });
+      if (anyRevealed) block.classList.add("canvassed");
       var supFrac = blockSupportFrac(nb, b);
       if (supFrac > 0) {
         block.style.background = "rgba(255,255,255," + (0.45 - supFrac * 0.45) + ")";
@@ -304,11 +329,11 @@ function renderBoard() {
         }
         block.appendChild(cell);
       });
-      (function (nb2, b2, done) {
-        if (!done) {
+      (function (nb2, b2, clickable) {
+        if (clickable) {
           block.addEventListener("click", function () { canvass(nb2, b2); });
         }
-      })(nb, b, allRevealed);
+      })(nb, b, anyHidden);
       blocks.appendChild(block);
     }
     neigh.appendChild(blocks);
@@ -348,15 +373,16 @@ function renderStart() {
 
 function renderPlay() {
   app.innerHTML = "";
-  app.appendChild(renderHud());
+  var top = el("div", "sticky-top");
+  top.appendChild(renderHud());
   if (turn >= EARLY_DECISION && turn < MAX_TURNS) {
     var early = el("button", null, "Go to the campaign decision");
     early.addEventListener("click", function () { phase = "decision"; render(); });
-    app.appendChild(early);
-    app.appendChild(el("p", "sub", " "));
+    top.appendChild(early);
   }
+  app.appendChild(top);
   app.appendChild(renderBoard());
-  app.appendChild(el("p", "sub", "Click a block to canvass it: some voters are revealed and support for your issue there grows by 25% of its remaining opponents-and-neutrals. Hover a revealed letter to see the voter."));
+  app.appendChild(el("p", "sub", "Click a block to canvass it: some voters are revealed and support for your issue there grows by 25% of its remaining opponents-and-neutrals. Canvassing an already-canvassed block reveals 20% more of its unknown voters. Hover a revealed letter to see the voter."));
 }
 
 function filterOptions(attr) {
