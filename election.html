@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Election Game</title>
+<style>
+  :root {
+    --ink: #3a3a3a;
+    --ink-soft: #777;
+    --hairline: #ccc;
+    --paper: #fdfcf9;
+    --letter: #5a5a5a;
+    --accent: #2b5d8a;
+    --good: #2e7d43;
+    --bad: #a8402f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 16px;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 16px 0 8px; }
+  .sub { color: var(--ink-soft); font-size: 13px; margin: 0 0 12px; }
+  .hud {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    padding: 8px 12px;
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    background: #fff;
+  }
+  .hud b { font-weight: 600; }
+  button {
+    font: inherit;
+    font-size: 14px;
+    padding: 8px 14px;
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    min-height: 36px;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  select { font: inherit; font-size: 13px; padding: 4px 6px; }
+
+  .board { display: grid; grid-template-columns: repeat(2, max-content); gap: 10px; }
+  .neigh { padding: 8px; border-radius: 8px; }
+  .neigh .nlabel { font-size: 11px; color: var(--ink-soft); margin-bottom: 4px; }
+  .blocks { display: grid; grid-template-columns: repeat(4, max-content); gap: 5px; }
+  .block {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid rgba(0,0,0,0.08);
+  }
+  .block.canvassed { cursor: default; }
+  .cell {
+    width: 25px;
+    height: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: var(--letter);
+    user-select: none;
+  }
+  .cell.q { color: rgba(0,0,0,0.35); }
+  .cell.sup { font-weight: 700; }
+  .block:not(.canvassed):hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+  .panel { max-width: 640px; }
+  .step {
+    border: 1px solid var(--hairline);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .step h3 { margin: 0 0 6px; font-size: 14px; }
+  .step .cost { color: var(--ink-soft); font-size: 13px; }
+  .step.done { border-color: var(--good); }
+  .step.done h3::after { content: " ✓"; color: var(--good); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  .result-yes { color: var(--good); font-weight: 700; }
+  .result-no { color: var(--bad); font-weight: 700; }
+  .banner { font-size: 22px; font-weight: 700; margin: 8px 0; }
+  .issuebtns { display: flex; flex-direction: column; gap: 8px; max-width: 320px; }
+
+  #tooltip {
+    position: fixed;
+    display: none;
+    background: #fff;
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    pointer-events: none;
+    z-index: 10;
+    max-width: 260px;
+  }
+  #tooltip .tt-name { font-weight: 600; }
+  #tooltip .tt-pos { margin-top: 4px; }
+  .pos-for { color: var(--good); font-weight: 600; }
+  .pos-neutral { color: var(--ink-soft); }
+  .pos-against { color: var(--bad); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="tooltip" role="tooltip"></div>
+<script>
+"use strict";
+
+var ISSUES = ["Rent Control", "Minimum Wage", "Police Accountability", "Transit Expansion", "Parks Funding"];
+var RACES = ["White", "Black", "Latino", "Asian", "Mixed"];
+var ETHNICITIES = ["Hispanic", "Non-Hispanic"];
+var CLUSTERS = ["18-29", "30-44", "45-59", "60+"];
+var FIRST = ["Maria","James","Aisha","David","Yuki","Carlos","Fatima","Ethan","Grace","Luis","Nina","Omar","Priya","Sam","Tanya","Victor","Wendy","Xavier","Rosa","Ken","Dolores","Hector","Irene","Jamal","Kim","Leo","Mona","Nate","Elena","Peter"];
+var LAST = ["Alvarez","Bennett","Chen","Diaz","Evans","Flores","Garcia","Huang","Ibrahim","Jackson","Kim","Lopez","Morales","Nguyen","Okafor","Patel","Quinn","Reyes","Silva","Tanaka","Um","Vargas","Washington","Xu","Young","Zhang","Barnes","Cruz","Delgado","Espinoza"];
+var LETTERS = "ABCDEFGHIJKLMNOP";
+var NEIGH_COLORS = ["#fbe3e0", "#e3f0dc", "#ddebf7", "#efe3f7"];
+var MAX_TURNS = 12;
+var EARLY_DECISION = 6;
+var REVEAL_PER_CANVASS = 8;
+var BUDGET_START = 2500;
+var COST_BALLOT = 150;
+var COST_GOTV = 5;
+var COST_LIST = 0.5;
+var COST_MAILER = 3;
+
+var FOR = "for", NEU = "neutral", AGA = "against";
+var TOWARD = {};
+TOWARD[AGA] = NEU;
+TOWARD[NEU] = FOR;
+
+var ourIssue = -1;
+var voters = [];
+var turn = 0;
+var budget = BUDGET_START;
+var phase = "start"; // start | play | decision | push | over
+var push = { ballot: false, gotv: false, list: false, mailers: false };
+var results = null;
+
+function ri(n) { return Math.floor(Math.random() * n); }
+function pick(a) { return a[ri(a.length)]; }
+function shuffle(a) {
+  var out = a.slice();
+  for (var i = out.length - 1; i > 0; i--) {
+    var j = ri(i + 1);
+    var t = out[i]; out[i] = out[j]; out[j] = t;
+  }
+  return out;
+}
+function money(n) { return "$" + Math.round(n).toLocaleString("en-US"); }
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function stance(lean) {
+  var r = Math.random();
+  if (r < lean) return FOR;
+  if (r < lean + 0.3) return NEU;
+  return AGA;
+}
+
+function makeVoters() {
+  voters = [];
+  var id = 0;
+  var raceLean = { "White": 0.42, "Black": 0.68, "Latino": 0.58, "Asian": 0.5, "Mixed": 0.55 };
+  var clusterLean = { "18-29": 0.1, "30-44": 0.04, "45-59": 0, "60+": -0.06 };
+  for (var nb = 0; nb < 4; nb++) {
+    for (var b = 0; b < 16; b++) {
+      for (var v = 0; v < 16; v++) {
+        var race = pick(RACES);
+        var eth = pick(ETHNICITIES);
+        var age = 18 + ri(73);
+        var cluster = age <= 29 ? "18-29" : age <= 44 ? "30-44" : age <= 59 ? "45-59" : "60+";
+        var lean = raceLean[race] + clusterLean[cluster] + (eth === "Hispanic" ? 0.04 : 0) + (Math.random() * 0.24 - 0.12);
+        lean = Math.max(0.15, Math.min(0.8, lean));
+        var pos = ISSUES.map(function () { return stance(lean); });
+        voters.push({
+          id: id++,
+          first: pick(FIRST),
+          last: pick(LAST),
+          age: age,
+          cluster: cluster,
+          race: race,
+          eth: eth,
+          fv: Math.random() < 0.35,
+          nb: nb,
+          block: b,
+          letter: LETTERS[v],
+          pos: pos,
+          revealed: false,
+          hoverIssue: ri(ISSUES.length)
+        });
+      }
+    }
+  }
+}
+
+function blockVoters(nb, b) {
+  return voters.filter(function (v) { return v.nb === nb && v.block === b; });
+}
+
+function revealedCount() {
+  return voters.filter(function (v) { return v.revealed; }).length;
+}
+function supporterCount() {
+  return voters.filter(function (v) { return v.revealed && v.pos[ourIssue] === FOR; }).length;
+}
+function blockSupportFrac(nb, b) {
+  var vs = blockVoters(nb, b);
+  var sup = vs.filter(function (v) { return v.pos[ourIssue] === FOR; }).length;
+  return sup / 16;
+}
+
+function canvass(nb, b) {
+  var vs = blockVoters(nb, b);
+  var hidden = vs.filter(function (v) { return !v.revealed; });
+  shuffle(hidden).slice(0, REVEAL_PER_CANVASS).forEach(function (v) { v.revealed = true; });
+  var movable = vs.filter(function (v) { return v.pos[ourIssue] !== FOR; });
+  var k = Math.round(movable.length * 0.25);
+  shuffle(movable).slice(0, k).forEach(function (v) { v.pos[ourIssue] = TOWARD[v.pos[ourIssue]]; });
+  turn += 1;
+  if (turn >= MAX_TURNS) {
+    phase = "decision";
+  }
+  render();
+}
+
+var app = document.getElementById("app");
+var tip = document.getElementById("tooltip");
+
+function posSpan(p) {
+  var s = el("span", "pos-" + p, p);
+  return s;
+}
+
+function showTip(v, x, y) {
+  tip.innerHTML = "";
+  tip.appendChild(el("div", "tt-name", v.first + " " + v.last + ", " + v.age));
+  tip.appendChild(el("div", null, v.race + " / " + v.eth + " · " + v.cluster + (v.fv ? " · frequent voter" : "")));
+  var rows = el("div", "tt-pos");
+  var r1 = el("div", null, "Your issue (" + ISSUES[ourIssue] + "): ");
+  r1.appendChild(posSpan(v.pos[ourIssue]));
+  rows.appendChild(r1);
+  var other = v.hoverIssue === ourIssue ? (ourIssue + 1) % ISSUES.length : v.hoverIssue;
+  var r2 = el("div", null, ISSUES[other] + ": ");
+  r2.appendChild(posSpan(v.pos[other]));
+  rows.appendChild(r2);
+  tip.appendChild(rows);
+  tip.style.display = "block";
+  var w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(x + 14, window.innerWidth - w - 8) + "px";
+  tip.style.top = Math.min(y + 14, window.innerHeight - h - 8) + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+
+function renderBoard() {
+  var board = el("div", "board");
+  for (var nb = 0; nb < 4; nb++) {
+    var neigh = el("div", "neigh");
+    neigh.style.background = NEIGH_COLORS[nb];
+    neigh.appendChild(el("div", "nlabel", "Neighborhood " + (nb + 1)));
+    var blocks = el("div", "blocks");
+    for (var b = 0; b < 16; b++) {
+      var block = el("div", "block");
+      var vs = blockVoters(nb, b);
+      var allRevealed = vs.every(function (v) { return v.revealed; });
+      if (allRevealed) block.classList.add("canvassed");
+      var supFrac = blockSupportFrac(nb, b);
+      if (supFrac > 0) {
+        block.style.background = "rgba(255,255,255," + (0.45 - supFrac * 0.45) + ")";
+      } else {
+        block.style.background = "rgba(255,255,255,0.45)";
+      }
+      vs.forEach(function (v) {
+        var cell = el("div", "cell" + (v.revealed ? "" : " q") + (v.revealed && v.pos[ourIssue] === FOR ? " sup" : ""));
+        cell.textContent = v.revealed ? v.letter : "?";
+        if (v.revealed) {
+          cell.addEventListener("mousemove", function (e) { showTip(v, e.clientX, e.clientY); });
+          cell.addEventListener("mouseleave", hideTip);
+        }
+        block.appendChild(cell);
+      });
+      (function (nb2, b2, done) {
+        if (!done) {
+          block.addEventListener("click", function () { canvass(nb2, b2); });
+        }
+      })(nb, b, allRevealed);
+      blocks.appendChild(block);
+    }
+    neigh.appendChild(blocks);
+    board.appendChild(neigh);
+  }
+  return board;
+}
+
+function renderHud() {
+  var hud = el("div", "hud");
+  hud.appendChild(el("span", null, "Issue: " + ISSUES[ourIssue]));
+  hud.appendChild(el("span", null, "Canvass " + Math.min(turn, MAX_TURNS) + " of " + MAX_TURNS));
+  hud.appendChild(el("span", null, "War chest: " + money(budget)));
+  hud.appendChild(el("span", null, "Revealed: " + revealedCount() + " / 1024"));
+  hud.appendChild(el("span", null, "Supporters: " + supporterCount()));
+  return hud;
+}
+
+function renderStart() {
+  app.innerHTML = "";
+  app.appendChild(el("h1", null, "Election Game"));
+  app.appendChild(el("p", "sub", "Canvass the neighborhoods, find supporters for your issue, then decide: push for the ballot or cut your losses."));
+  app.appendChild(el("h2", null, "Choose your issue"));
+  var box = el("div", "issuebtns");
+  ISSUES.forEach(function (issue, i) {
+    var btn = el("button", null, issue);
+    btn.addEventListener("click", function () {
+      ourIssue = i;
+      makeVoters();
+      phase = "play";
+      render();
+    });
+    box.appendChild(btn);
+  });
+  app.appendChild(box);
+}
+
+function renderPlay() {
+  app.innerHTML = "";
+  app.appendChild(renderHud());
+  if (turn >= EARLY_DECISION && turn < MAX_TURNS) {
+    var early = el("button", null, "Go to the campaign decision");
+    early.addEventListener("click", function () { phase = "decision"; render(); });
+    app.appendChild(early);
+    app.appendChild(el("p", "sub", " "));
+  }
+  app.appendChild(renderBoard());
+  app.appendChild(el("p", "sub", "Click a block to canvass it: some voters are revealed and support for your issue there grows by 25% of its remaining opponents-and-neutrals. Hover a revealed letter to see the voter."));
+}
+
+function filterOptions(attr) {
+  if (attr === "Race") return RACES;
+  if (attr === "Ethnicity") return ETHNICITIES;
+  if (attr === "Age cluster") return CLUSTERS;
+  return ["frequent", "infrequent"];
+}
+function attrOf(v, attr) {
+  if (attr === "Race") return v.race;
+  if (attr === "Ethnicity") return v.eth;
+  if (attr === "Age cluster") return v.cluster;
+  return v.fv ? "frequent" : "infrequent";
+}
+function matchCount(attr1, val1, attr2, val2) {
+  return voters.filter(function (v) {
+    return attrOf(v, attr1) === val1 && attrOf(v, attr2) === val2;
+  }).length;
+}
+
+function renderDecision() {
+  app.innerHTML = "";
+  app.appendChild(el("h1", null, "Decision time"));
+  app.appendChild(el("p", "sub", "Election season is here. Do you have enough support to push for the ballot, or is it time to cut losses?"));
+  app.appendChild(renderHud());
+  var panel = el("div", "panel");
+  var keep = el("button", "primary", "Go for the push");
+  keep.addEventListener("click", function () { phase = "push"; render(); });
+  var quit = el("button", null, "Cut losses");
+  quit.addEventListener("click", function () { phase = "over"; results = null; render(); });
+  var row = el("div", "row");
+  row.appendChild(keep);
+  row.appendChild(quit);
+  panel.appendChild(row);
+  app.appendChild(panel);
+}
+
+function filterSelect() {
+  var wrap = el("span", null);
+  var attr = el("select");
+  ["Race", "Ethnicity", "Age cluster", "Frequent voter"].forEach(function (a) {
+    var o = el("option", null, a); o.value = a; attr.appendChild(o);
+  });
+  var val = el("select");
+  function fill() {
+    val.innerHTML = "";
+    filterOptions(attr.value).forEach(function (v) {
+      var o = el("option", null, v); o.value = v; val.appendChild(o);
+    });
+  }
+  fill();
+  attr.addEventListener("change", fill);
+  wrap.appendChild(attr);
+  wrap.appendChild(val);
+  wrap.getAttrs = function () { return [attr.value, val.value]; };
+  return wrap;
+}
+
+function renderPush() {
+  app.innerHTML = "";
+  app.appendChild(el("h1", null, "The push"));
+  app.appendChild(el("p", "sub", "Spend your war chest. Some steps are optional; the ballot filing is not."));
+  var panel = el("div", "panel");
+
+  // 1. Ballot
+  var s1 = el("div", "step" + (push.ballot ? " done" : ""));
+  s1.appendChild(el("h3", null, "1. Get the measure on the ballot"));
+  if (!push.ballot) {
+    var b1 = el("button", null, "File (" + money(COST_BALLOT) + ")");
+    b1.disabled = budget < COST_BALLOT;
+    b1.addEventListener("click", function () { budget -= COST_BALLOT; push.ballot = true; render(); });
+    s1.appendChild(b1);
+  } else {
+    s1.appendChild(el("span", "cost", "Paid " + money(COST_BALLOT)));
+  }
+  panel.appendChild(s1);
+
+  // 2. GOTV
+  var sup = supporterCount();
+  var gotvCost = sup * COST_GOTV;
+  var s2 = el("div", "step" + (push.gotv ? " done" : ""));
+  s2.appendChild(el("h3", null, "2. Buy GOTV"));
+  s2.appendChild(el("span", "cost", money(COST_GOTV) + " per supporter × " + sup + " = " + money(gotvCost) + ". Boosts supporter turnout on Election Day."));
+  if (!push.gotv) {
+    var b2 = el("button", null, "Buy GOTV");
+    b2.disabled = budget < gotvCost;
+    b2.addEventListener("click", function () { budget -= gotvCost; push.gotv = true; render(); });
+    var row2 = el("div", "row"); row2.appendChild(b2);
+    s2.appendChild(row2);
+  }
+  panel.appendChild(s2);
+
+  // 3. List
+  var s3 = el("div", "step" + (push.list ? " done" : ""));
+  s3.appendChild(el("h3", null, "3. Buy a voter list (2 demographic filters)"));
+  if (!push.list) {
+    var f1 = filterSelect();
+    var f2 = filterSelect();
+    var cost3 = el("span", "cost");
+    var b3 = el("button", null, "Buy list");
+    function upd3() {
+      var a = f1.getAttrs(), b = f2.getAttrs();
+      var n = matchCount(a[0], a[1], b[0], b[1]);
+      cost3.textContent = n + " matching voters × " + money(COST_LIST) + " = " + money(n * COST_LIST) + ". Reveals them and moves 20% a step toward you.";
+      b3.disabled = n * COST_LIST > budget;
+    }
+    f1.querySelector("select").addEventListener("change", upd3);
+    f2.querySelector("select").addEventListener("change", upd3);
+    upd3();
+    b3.addEventListener("click", function () {
+      var a = f1.getAttrs(), b = f2.getAttrs();
+      var matched = voters.filter(function (v) {
+        return attrOf(v, a[0]) === a[1] && attrOf(v, b[0]) === b[1];
+      });
+      if (matched.length * COST_LIST > budget) return;
+      budget -= matched.length * COST_LIST;
+      matched.forEach(function (v) {
+        v.revealed = true;
+        if (v.pos[ourIssue] !== FOR && Math.random() < 0.2) v.pos[ourIssue] = TOWARD[v.pos[ourIssue]];
+      });
+      push.list = true;
+      render();
+    });
+    var row3 = el("div", "row");
+    row3.appendChild(f1); row3.appendChild(f2); row3.appendChild(b3); row3.appendChild(cost3);
+    s3.appendChild(row3);
+  }
+  panel.appendChild(s3);
+
+  // 4. Mailers
+  var s4 = el("div", "step" + (push.mailers ? " done" : ""));
+  s4.appendChild(el("h3", null, "4. Send mailers"));
+  if (!push.mailers) {
+    var f4 = filterSelect();
+    var cost4 = el("span", "cost");
+    var b4 = el("button", null, "Send mailers");
+    function upd4() {
+      var a = f4.getAttrs();
+      var n = voters.filter(function (v) { return attrOf(v, a[0]) === a[1]; }).length;
+      cost4.textContent = n + " recipients × " + money(COST_MAILER) + " = " + money(n * COST_MAILER) + ". Moves 40% of recipients a step toward you.";
+      b4.disabled = n * COST_MAILER > budget;
+    }
+    f4.querySelector("select").addEventListener("change", upd4);
+    upd4();
+    b4.addEventListener("click", function () {
+      var a = f4.getAttrs();
+      var matched = voters.filter(function (v) { return attrOf(v, a[0]) === a[1]; });
+      if (matched.length * COST_MAILER > budget) return;
+      budget -= matched.length * COST_MAILER;
+      matched.forEach(function (v) {
+        if (v.pos[ourIssue] !== FOR && Math.random() < 0.4) v.pos[ourIssue] = TOWARD[v.pos[ourIssue]];
+      });
+      push.mailers = true;
+      render();
+    });
+    var row4 = el("div", "row");
+    row4.appendChild(f4); row4.appendChild(b4); row4.appendChild(cost4);
+    s4.appendChild(row4);
+  }
+  panel.appendChild(s4);
+
+  // 5. Election
+  var s5 = el("div", "step");
+  s5.appendChild(el("h3", null, "5. Election results"));
+  var b5 = el("button", "primary", "It's Election Day");
+  if (!push.ballot) b5.disabled = true;
+  b5.addEventListener("click", runElection);
+  var row5 = el("div", "row"); row5.appendChild(b5);
+  s5.appendChild(row5);
+  panel.appendChild(s5);
+
+  app.appendChild(panel);
+}
+
+function runElection() {
+  var yes = 0, no = 0, abstain = 0;
+  voters.forEach(function (v) {
+    var t = v.fv ? 0.85 : 0.55;
+    if (push.gotv && v.pos[ourIssue] === FOR) t = Math.min(0.95, t + 0.25);
+    if (Math.random() > t) { abstain++; return; }
+    var p = v.pos[ourIssue];
+    if (p === FOR) yes++;
+    else if (p === AGA) no++;
+    else if (Math.random() < 0.5) yes++; else no++;
+  });
+  results = { yes: yes, no: no, abstain: abstain };
+  phase = "results";
+  render();
+}
+
+function renderResults() {
+  app.innerHTML = "";
+  var r = results;
+  var won = r && r.yes > r.no;
+  if (r) {
+    app.appendChild(el("div", "banner" + (won ? " result-yes" : " result-no"), won ? "The measure passes!" : "The measure fails."));
+    var hud = el("div", "hud");
+    hud.appendChild(el("span", null, "Yes: "));
+    hud.appendChild(el("span", "result-yes", String(r.yes)));
+    hud.appendChild(el("span", null, "No: "));
+    hud.appendChild(el("span", "result-no", String(r.no)));
+    hud.appendChild(el("span", null, "Didn't vote: " + r.abstain));
+    hud.appendChild(el("span", null, "Spent: " + money(BUDGET_START - budget) + " of " + money(BUDGET_START)));
+    app.appendChild(hud);
+  } else {
+    app.appendChild(el("div", "banner", "You cut your losses."));
+    var hud2 = el("div", "hud");
+    hud2.appendChild(el("span", null, "Revealed: " + revealedCount() + " / 1024"));
+    hud2.appendChild(el("span", null, "Supporters found: " + supporterCount()));
+    hud2.appendChild(el("span", null, "Spent: " + money(BUDGET_START - budget)));
+    app.appendChild(hud2);
+  }
+  var again = el("button", "primary", "Play again");
+  again.addEventListener("click", function () {
+    ourIssue = -1; turn = 0; budget = BUDGET_START;
+    push = { ballot: false, gotv: false, list: false, mailers: false };
+    results = null; phase = "start";
+    render();
+  });
+  app.appendChild(again);
+}
+
+function render() {
+  hideTip();
+  if (phase === "start") renderStart();
+  else if (phase === "play") renderPlay();
+  else if (phase === "decision") renderDecision();
+  else if (phase === "push") renderPush();
+  else if (phase === "results") renderResults();
+  else if (phase === "over") renderResults();
+}
+
+render();
+</script>
+</body>
+</html>
