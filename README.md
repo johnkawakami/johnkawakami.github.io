@@ -20,3 +20,6 @@ A particle-simulation toilet-cleaning game: dose detergent and acid to strip the
 
 ## [Election Game](./election.html)
 Canvass neighborhoods to find voters who support your issue, then decide whether to push for the ballot or cut your losses.
+
+## [Spirograph Divination](./spirograph-toy.html)
+The classic, but with noise and ripples.
