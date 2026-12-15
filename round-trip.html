@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round Trip</title>
+<style>
+  :root {
+    --stone: #14120e;
+    --ink: #e8dfcf;
+    --ink-soft: #a3947c;
+    --hairline: #3d372c;
+    --panel: #1e1b15;
+    --gold: #d4a017;
+    --rust: #c05a3a;
+    --green: #7fa8a0;
+    --red: #c04a3a;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --stone: #efe8d8; --ink: #2e2620; --ink-soft: #6b5d4d;
+      --hairline: #d0c4a8; --panel: #e5dcc7;
+      --gold: #8a6b0b; --rust: #8a4b2a; --green: #3d6b60; --red: #a03a2a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--stone); color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    display: flex; align-items: baseline; gap: 18px; padding: 10px 18px;
+    border-bottom: 1px solid var(--hairline); background: var(--panel);
+  }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: 2px; }
+  header .sub { font-size: 12px; font-style: italic; color: var(--ink-soft); }
+  .stats { margin-left: auto; display: flex; gap: 22px; font-size: 13px; }
+  .stats b { font-variant-numeric: tabular-nums; }
+  .stats .neg { color: var(--red); }
+  main { flex: 1; display: flex; min-height: 0; }
+  #wheelwrap { flex: 1; position: relative; min-width: 0; }
+  canvas { width: 100%; height: 100%; display: block; }
+  aside {
+    width: 400px; padding: 12px 14px; overflow-y: auto;
+    border-left: 1px solid var(--hairline); background: var(--panel);
+  }
+  h2 { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-soft); margin: 4px 0 8px; }
+  .cust { border: 1px solid var(--hairline); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+  .cust.dead { opacity: 0.45; }
+  .cust h3 { margin: 0 0 2px; font-size: 15px; }
+  .cust .kind { font-size: 11px; color: var(--ink-soft); font-style: italic; }
+  .cust .nums { font-size: 12px; color: var(--ink-soft); margin: 5px 0; line-height: 1.6; font-variant-numeric: tabular-nums; }
+  .hpbar { height: 5px; background: var(--hairline); border-radius: 3px; overflow: hidden; margin: 4px 0 7px; }
+  .hpbar i { display: block; height: 100%; background: var(--green); }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  button {
+    font-family: inherit; font-size: 12px; cursor: pointer;
+    background: var(--stone); color: var(--ink);
+    border: 1px solid var(--hairline); border-radius: 6px; padding: 5px 9px;
+  }
+  button:hover:not(:disabled) { border-color: var(--gold); }
+  button:disabled { opacity: 0.35; cursor: default; }
+  button.primary { background: var(--gold); border-color: var(--gold); color: #1c1a15; font-weight: bold; }
+  #closebooks { width: 100%; margin: 8px 0 2px; padding: 9px; font-size: 14px; }
+  #log {
+    margin-top: 10px; border-top: 1px solid var(--hairline); padding-top: 8px;
+    font-size: 12px; line-height: 1.65; max-height: 200px; overflow-y: auto;
+  }
+  #log .event { color: var(--gold); font-style: italic; }
+  #log .bad { color: var(--red); }
+  #log .good { color: var(--green); }
+  .help { font-size: 12px; color: var(--ink-soft); line-height: 1.6; border-top: 1px solid var(--hairline); margin-top: 10px; padding-top: 8px; }
+  a { color: var(--gold); }
+  #overlay {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(10,9,7,0.75); z-index: 5;
+  }
+  #overlay .card {
+    background: var(--panel); border: 1px solid var(--gold); border-radius: 10px;
+    padding: 28px 34px; max-width: 480px; text-align: center;
+  }
+  #overlay h2 { font-size: 26px; margin: 0 0 10px; text-transform: none; letter-spacing: 1px; }
+  #overlay p { font-size: 14px; line-height: 1.6; margin: 8px 0; }
+  @media (max-width: 900px) {
+    body { overflow: auto; height: auto; }
+    main { flex-direction: column; }
+    #wheelwrap { min-height: 320px; }
+    aside { width: 100%; border-left: none; border-top: 1px solid var(--hairline); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>ROUND TRIP</h1>
+  <span class="sub">money leaves, money returns, the wheel turns</span>
+  <div class="stats">
+    <span>Q<span id="q">1</span>/12</span>
+    <span>Cash <b id="cash">$100B</b></span>
+    <span>Stock <b id="stock">100</b></span>
+    <span>Standing <b id="cred">100</b></span>
+    <span>Guarantees <b id="expo">$0B</b></span>
+    <span>AP <b id="ap">3</b></span>
+  </div>
+</header>
+<main>
+  <div id="wheelwrap">
+    <canvas id="cv"></canvas>
+    <div id="overlay"><div class="card" id="ocard"></div></div>
+  </div>
+  <aside>
+    <h2>The counterparties</h2>
+    <div id="custs"></div>
+    <button class="primary" id="closebooks">Close the books &raquo;</button>
+    <div id="log"></div>
+    <p class="help">Fund a purchase: your cash becomes their debt, their debt becomes your revenue. Harvest: real end-users pay, slowly. Guarantee: cheaper credit for them, your name on the lease. Collect: take the money back and bruise the relationship. Twelve quarters. The market rewards reported growth and punishes, eventually, the kind that travels in circles. <a href="https://johnkawakami.github.io/#round-trip">An explanation of this game</a>.</p>
+  </aside>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const cv = $("cv"), ctx = cv.getContext("2d");
+
+  const state = {
+    q: 1, MAXQ: 12, ap: 3,
+    cash: 100, stock: 100, cred: 100,
+    demandFactor: 1.0, chipPrice: 1.0,
+    circRev: 0, realRev: 0,
+    over: false
+  };
+  const custs = [
+    { name: "Loom Labs",    kind: "frontier lab",     debt: 0,  chips: 20, demand: 6,  health: 100, rate: 0.08,  expo: 0, dead: false },
+    { name: "Vaporcloud",   kind: "neocloud",         debt: 0,  chips: 30, demand: 9,  health: 100, rate: 0.08,  expo: 0, dead: false },
+    { name: "Sandline Grp", kind: "sovereign build",  debt: 0,  chips: 40, demand: 12, health: 100, rate: 0.09,  expo: 0, dead: false }
+  ];
+  const coins = [];   // animated tokens on the wheel
+  let wheelAngle = 0, wobble = 0, flash = 0;
+
+  function log(msg, cls) {
+    const d = document.createElement("div");
+    if (cls) d.className = cls;
+    d.innerHTML = msg;
+    $("log").prepend(d);
+  }
+  const fmt = (n) => "$" + Math.round(n) + "B";
+
+  // ---------- actions ----------
+  function act(i, kind) {
+    if (state.over || state.ap <= 0) return;
+    const c = custs[i];
+    if (c.dead) return;
+    if (kind === "fund") {
+      if (state.cash < 15) { log("The vault is light. Fund nothing.", "bad"); return; }
+      state.cash -= 15; c.debt += 15; c.chips += 15;
+      state.circRev += 15; state.stock += 4; state.ap--;
+      spawnCoins(i, "out", 6);
+      log("Meridian funds " + c.name + " for " + fmt(15) + " of silicon. Revenue: reported.", "event");
+    } else if (kind === "guar") {
+      c.expo += 25; c.rate = Math.max(0.02, c.rate - 0.02);
+      state.expoGet = true; state.stock += 2; state.ap--;
+      log("Meridian guarantees " + fmt(25) + " of " + c.name + "\u2019s leases. Their rate falls. Your signature remains.", "event");
+    } else if (kind === "harvest") {
+      const real = Math.min(c.demand * state.demandFactor, c.chips) * state.chipPrice * 0.4;
+      state.cash += real; state.realRev += real; state.stock += 2; state.ap--;
+      spawnCoins(i, "in", 4);
+      log("Real end-users pay " + c.name + "\u2019s racks. " + fmt(real) + " arrives the slow way.", "good");
+    } else if (kind === "collect") {
+      const pay = Math.min(c.debt, 10);
+      if (pay <= 0) { log(c.name + " owes nothing yet."); return; }
+      c.debt -= pay; state.cash += pay; c.health -= 12; state.ap--;
+      spawnCoins(i, "in", 3);
+      log("Meridian calls " + fmt(pay) + " from " + c.name + ". The relationship bruises.", "");
+    }
+    render();
+  }
+
+  // ---------- events ----------
+  const EVENTS = [
+    { name: "Efficiency shock", w: () => 1, bad: true,
+      run: () => { state.demandFactor *= 0.75; return "A small model matches the giants. The market rethinks how much compute it needs. Demand falls."; } },
+    { name: "Rate hike", w: () => 1, bad: true,
+      run: () => { custs.forEach(c => c.rate += 0.02); return "The central bank hikes. Every counterparty\u2019s debt gets heavier."; } },
+    { name: "Rate cut", w: () => 0.8, bad: false,
+      run: () => { custs.forEach(c => c.rate = Math.max(0.02, c.rate - 0.015)); return "Rates fall. The wheel spins cheaper."; } },
+    { name: "GPU glut", w: () => 1, bad: true,
+      run: () => { state.chipPrice *= 0.85; return "Last year\u2019s racks flood the resale market. Chip prices sag."; } },
+    { name: "Killer app", w: () => 0.9, bad: false,
+      run: () => { state.demandFactor *= 1.15; return "Everyone finds a use for the machines at once. Demand surges."; } },
+    { name: "Benchmark plateau", w: () => 0.9, bad: true,
+      run: () => { custs.forEach(c => c.demand = Math.max(2, c.demand * 0.9)); return "The models stop getting smarter fast enough. Appetite cools."; } },
+    { name: "The auditors visit", w: () => 1.4, bad: null,
+      run: () => {
+        const share = state.circRev + state.realRev > 0 ? state.circRev / (state.circRev + state.realRev) : 0;
+        if (share > 0.45) { state.stock -= 15; state.cred -= 10;
+          return "The auditors ask how much revenue was real. The answer is uncomfortable. Stock and standing fall."; }
+        state.stock += 3;
+        return "The auditors visit and leave satisfied. Clean books are their own reward."; } },
+    { name: "Sovereign cheque", w: () => 0.7, bad: false,
+      run: () => { custs[2].demand += 4; return "Sandline\u2019s patrons wire another tranche. Their appetite grows."; } },
+    { name: "Flight to quality", w: () => 0.7, bad: false,
+      run: () => { if (state.cred > 80) { state.cash += 10; return "Your name is good. Cheap financing finds you: " + fmt(10) + "."; } return "Lenders look at your circular revenue and look away."; } },
+    { name: "Margin call on the wheel", w: () => fragility() > 1.2 ? 2 : 0, bad: true,
+      run: () => { state.stock -= 10; return "The debt riding the circle spooks the market. Stock falls."; } },
+    { name: "Utilization scandal", w: () => fragility() > 1 ? 1.2 : 0, bad: true,
+      run: () => { const alive = custs.filter(c => !c.dead); if (alive.length) { const c = alive[Math.floor(Math.random()*alive.length)]; c.demand = Math.max(2, c.demand - 3); return c.name + "\u2019s racks are found half-idle. Their real demand drops."; } return "Nothing to expose. Everything is already dark."; } }
+  ];
+
+  function fragility() {
+    const debt = custs.reduce((s, c) => s + c.debt, 0);
+    const dem = custs.reduce((s, c) => s + c.demand, 0) * state.demandFactor;
+    return dem > 0 ? debt / (dem * 4) : 9;
+  }
+
+  function drawEvent() {
+    const pool = [];
+    EVENTS.forEach(e => { const w = e.w(); for (let k = 0; k < Math.round(w * 10); k++) pool.push(e); });
+    const e = pool[Math.floor(Math.random() * pool.length)] || EVENTS[0];
+    const msg = e.run();
+    log("<b>" + e.name + ".</b> " + msg, e.bad === false ? "good" : (e.bad === true ? "bad" : "event"));
+  }
+
+  // ---------- quarter ----------
+  function closeBooks() {
+    if (state.over) return;
+    state.q++;
+    let defaults = 0;
+
+    custs.forEach(c => {
+      if (c.dead) return;
+      const earn = Math.min(c.demand * state.demandFactor, c.chips) * state.chipPrice * 0.55;
+      const interest = c.debt * c.rate / 4;
+      if (earn >= interest) { c.health = Math.min(100, c.health + 2); }
+      else { c.health -= (interest - earn) * 3; }
+      if (c.health <= 0) {
+        c.dead = true; defaults++;
+        const payout = c.expo;
+        state.cash -= payout; state.stock -= 45; state.cred -= 25;
+        custs.forEach(o => { if (!o.dead) o.rate += 0.02; });
+        spawnCoins(custs.indexOf(c), "crack", 10);
+        log("<b>" + c.name + " defaults.</b> Meridian\u2019s guarantee pays out " + fmt(payout) + ". The market rerates everyone.", "bad");
+      }
+    });
+
+    // stock: reported growth drives it, quality discount drags it
+    const reported = state.realRev + state.circRev;
+    state.stock += (state.realRev * 0.8 + state.circRev * 0.4 - 10) * 0.5;
+    const share = reported > 0 ? state.circRev / reported : 0;
+    if (share > 0.5) state.stock -= (share - 0.5) * 20;
+    if (share > 0.6) state.cred -= 4;
+    if (defaults > 0) state.demandFactor *= 0.95;
+
+    state.demandFactor = Math.min(1.6, Math.max(0.3, state.demandFactor * (0.98 + Math.random() * 0.06)));
+    state.circRev = 0; state.realRev = 0; state.ap = 3;
+
+    drawEvent();
+
+    if (state.cash < 0) return endGame("The guarantee is called and the vault is empty. Meridian Silicon, " + (2026 + state.q) + ". The wheel stops.");
+    if (state.stock < 20) return endGame("The board replaces you at an emergency meeting. The wheel is spun by someone new, who tells the same story.");
+    if (state.q > state.MAXQ) {
+      const score = Math.round(state.cash + state.stock + state.cred - totalExpo() - totalDebt() * 0.5);
+      let grade;
+      if (score > 260) grade = "You unwound the circle before it wound you. The books are real. The rod approves.";
+      else if (score > 180) grade = "You land rich, with a footnote in the filings that future historians will underline.";
+      else if (score > 100) grade = "You survive, but everyone can hear the wobble in the wheel.";
+      else grade = "You lasted twelve quarters. The debt outlasts you, as debt does.";
+      return endGame("Final reckoning: " + score + " points. " + grade);
+    }
+    render();
+  }
+
+  const totalExpo = () => custs.reduce((s, c) => s + c.expo, 0);
+  const totalDebt = () => custs.reduce((s, c) => s + c.debt, 0);
+
+  function endGame(msg) {
+    state.over = true;
+    $("ocard").innerHTML = "<h2>The books close</h2><p>" + msg + "</p>" +
+      "<p>Cash " + fmt(Math.max(0, state.cash)) + " &middot; Stock " + Math.round(state.stock) +
+      " &middot; Standing " + Math.round(state.cred) + " &middot; Guarantees " + fmt(totalExpo()) +
+      " &middot; Circle debt " + fmt(totalDebt()) + "</p>" +
+      '<button class="primary" id="again">Spin again</button>';
+    $("overlay").style.display = "flex";
+    $("again").addEventListener("click", () => location.reload());
+  }
+
+  // ---------- render ----------
+  function render() {
+    $("q").textContent = Math.min(state.q, state.MAXQ);
+    $("cash").textContent = fmt(Math.max(0, state.cash));
+    $("cash").className = state.cash < 30 ? "neg" : "";
+    $("stock").textContent = Math.round(state.stock);
+    $("stock").className = state.stock < 40 ? "neg" : "";
+    $("cred").textContent = Math.round(state.cred);
+    $("expo").textContent = fmt(totalExpo());
+    $("ap").textContent = state.ap;
+
+    const box = $("custs");
+    box.innerHTML = "";
+    custs.forEach((c, i) => {
+      const d = document.createElement("div");
+      d.className = "cust" + (c.dead ? " dead" : "");
+      d.innerHTML =
+        "<h3>" + c.name + ' <span class="kind">' + c.kind + "</span></h3>" +
+        '<div class="hpbar"><i style="width:' + Math.max(0, c.health) + '%"></i></div>' +
+        '<div class="nums">debt ' + fmt(c.debt) + " &middot; rate " + (c.rate * 100).toFixed(1) + "% &middot; racks " + c.chips +
+        " &middot; real demand " + Math.round(c.demand * state.demandFactor) +
+        (c.expo ? " &middot; guaranteed " + fmt(c.expo) : "") + "</div>" +
+        '<div class="btns">' +
+        '<button data-i="' + i + '" data-k="fund"' + (c.dead || state.ap < 1 || state.cash < 15 ? " disabled" : "") + '>Fund ' + fmt(15) + "</button>" +
+        '<button data-i="' + i + '" data-k="guar"' + (c.dead || state.ap < 1 ? " disabled" : "") + ">Guarantee</button>" +
+        '<button data-i="' + i + '" data-k="harvest"' + (c.dead || state.ap < 1 ? " disabled" : "") + ">Harvest</button>" +
+        '<button data-i="' + i + '" data-k="collect"' + (c.dead || state.ap < 1 || c.debt <= 0 ? " disabled" : "") + ">Collect</button>" +
+        "</div>";
+      box.appendChild(d);
+    });
+    box.querySelectorAll("button").forEach(b =>
+      b.addEventListener("click", () => act(+b.dataset.i, b.dataset.k)));
+    $("closebooks").disabled = state.over;
+  }
+
+  // ---------- wheel ----------
+  function spawnCoins(i, dir, n) {
+    for (let k = 0; k < n; k++) {
+      coins.push({ node: i, dir, t: -k * 0.08, life: 1 });
+    }
+  }
+
+  const cols = () => {
+    const s = getComputedStyle(document.documentElement);
+    return {
+      ink: s.getPropertyValue("--ink").trim(), soft: s.getPropertyValue("--ink-soft").trim(),
+      hair: s.getPropertyValue("--hairline").trim(), gold: s.getPropertyValue("--gold").trim(),
+      rust: s.getPropertyValue("--rust").trim(), green: s.getPropertyValue("--green").trim(),
+      red: s.getPropertyValue("--red").trim(), panel: s.getPropertyValue("--panel").trim()
+    };
+  };
+
+  function frame() {
+    const W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== W * 2 || cv.height !== H * 2) { cv.width = W * 2; cv.height = H * 2; }
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const C = cols();
+    const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.33;
+    const frag = fragility();
+    wobble = Math.min(1, frag / 2);
+    const share = (state.circRev + state.realRev) > 0 || state.q > 1
+      ? Math.min(1, totalDebt() / 120) : 0;
+    wheelAngle += 0.002 + share * 0.02;
+
+    // ring
+    ctx.strokeStyle = C.hair; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+    // center: Meridian
+    const jx = Math.sin(Date.now() / 90) * wobble * 4, jy = Math.cos(Date.now() / 70) * wobble * 3;
+    ctx.fillStyle = C.panel; ctx.strokeStyle = C.gold; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx + jx, cy + jy, 46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = C.ink; ctx.textAlign = "center"; ctx.font = "13px Georgia, serif";
+    ctx.fillText("MERIDIAN", cx + jx, cy + jy - 2);
+    ctx.fillStyle = C.soft; ctx.font = "11px Georgia, serif";
+    ctx.fillText("silicon", cx + jx, cy + jy + 14);
+
+    // nodes
+    custs.forEach((c, i) => {
+      const a = wheelAngle + (i / custs.length) * Math.PI * 2;
+      const nx = cx + Math.cos(a) * R, ny = cy + Math.sin(a) * R;
+      ctx.fillStyle = c.dead ? C.red : C.panel;
+      ctx.strokeStyle = c.dead ? C.red : C.hair; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(nx, ny, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // health arc
+      if (!c.dead) {
+        ctx.strokeStyle = C.green; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(nx, ny, 34, -Math.PI / 2, -Math.PI / 2 + (c.health / 100) * Math.PI * 2); ctx.stroke();
+      }
+      ctx.fillStyle = c.dead ? C.red : C.ink; ctx.font = "11px Georgia, serif";
+      const words = c.name.split(" ");
+      ctx.fillText(words[0], nx, ny - 2);
+      ctx.fillText(words.slice(1).join(" ") || " ", nx, ny + 11);
+      ctx.fillStyle = C.soft; ctx.font = "10px Georgia, serif";
+      ctx.fillText(fmt(c.debt) + " owed", nx, ny + 46);
+    });
+
+    // coins
+    for (let k = coins.length - 1; k >= 0; k--) {
+      const cn = coins[k];
+      cn.t += 0.012;
+      if (cn.t >= 1) { coins.splice(k, 1); continue; }
+      if (cn.t < 0) continue;
+      const a = wheelAngle + (cn.node / custs.length) * Math.PI * 2;
+      const nx = cx + Math.cos(a) * R, ny = cy + Math.sin(a) * R;
+      const t = cn.dir === "crack" ? cn.t : cn.t;
+      let x, y;
+      if (cn.dir === "out") { x = cx + (nx - cx) * t; y = cy + (ny - cy) * t; }
+      else if (cn.dir === "in") { x = cx + (nx - cx) * (1 - t); y = cy + (ny - cy) * (1 - t); }
+      else { // crack: node to center fast, red
+        x = cx + (nx - cx) * (1 - t); y = cy + (ny - cy) * (1 - t);
+      }
+      ctx.fillStyle = cn.dir === "out" ? C.gold : (cn.dir === "crack" ? C.red : C.rust);
+      ctx.beginPath(); ctx.arc(x, y, cn.dir === "crack" ? 4 : 3, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // fragility gauge, bottom
+    ctx.fillStyle = C.soft; ctx.font = "11px Georgia, serif"; ctx.textAlign = "left";
+    ctx.fillText("wobble of the wheel", 20, H - 34);
+    ctx.strokeStyle = C.hair; ctx.strokeRect(20, H - 26, 180, 8);
+    ctx.fillStyle = frag > 1.2 ? C.red : (frag > 0.8 ? C.gold : C.green);
+    ctx.fillRect(21, H - 25, Math.min(178, frag * 90), 6);
+
+    if (flash > 0) { flash -= 0.02; ctx.fillStyle = "rgba(192,74,58," + (flash * 0.3) + ")"; ctx.fillRect(0, 0, W, H); }
+
+    requestAnimationFrame(frame);
+  }
+
+  $("closebooks").addEventListener("click", closeBooks);
+  render();
+  requestAnimationFrame(frame);
+  log("Twelve quarters. Three counterparties. One wheel. Money that travels in a circle is still called revenue, until it isn\u2019t.", "event");
+})();
+</script>
+</body>
+</html>
