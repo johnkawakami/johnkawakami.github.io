@@ -23,3 +23,6 @@ Canvass neighborhoods to find voters who support your issue, then decide whether
 
 ## [Jittery Curves](./jittery-curves.html)
 The classic, but with noise and ripples.
+
+## [The Sand Sings](./the-sand-sings.html)
+A Chladni plate: sand on a vibrating plate settles into the pattern of the tone. Adjust the tone, the dust, the wind.

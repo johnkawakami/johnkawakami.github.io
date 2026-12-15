@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Sand Sings</title>
+<style>
+  :root {
+    --stone: #191713;
+    --ink: #e8dfcf;
+    --ink-soft: #a3947c;
+    --hairline: #3d372c;
+    --panel: #221f19;
+    --accent: #b8860b;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --stone: #efe8d8;
+      --ink: #2e2620;
+      --ink-soft: #6b5d4d;
+      --hairline: #d0c4a8;
+      --panel: #e5dcc7;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--stone); color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    display: flex; height: 100vh; overflow: hidden;
+  }
+  aside {
+    width: 290px; min-width: 250px; padding: 16px; overflow-y: auto;
+    border-right: 1px solid var(--hairline); background: var(--panel);
+  }
+  h1 { font-size: 19px; margin: 0 0 2px; }
+  .sub { font-size: 12px; color: var(--ink-soft); margin-bottom: 14px; font-style: italic; }
+  fieldset { border: 1px solid var(--hairline); border-radius: 8px; margin: 0 0 12px; padding: 10px 12px 12px; }
+  legend { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-soft); padding: 0 6px; }
+  label { display: flex; align-items: baseline; gap: 8px; font-size: 13px; margin: 7px 0; }
+  label span.val { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--ink-soft); font-size: 12px; }
+  input[type=range] { flex: 1; accent-color: var(--accent); }
+  select { font-family: inherit; font-size: 13px; color: var(--ink); background: var(--stone); border: 1px solid var(--hairline); border-radius: 6px; padding: 4px 8px; width: 100%; }
+  .row { display: flex; gap: 8px; margin-top: 8px; }
+  button {
+    font-family: inherit; font-size: 13px; cursor: pointer;
+    background: var(--stone); color: var(--ink);
+    border: 1px solid var(--hairline); border-radius: 6px; padding: 6px 10px; flex: 1;
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #1c1a15; }
+  button:hover { border-color: var(--ink-soft); }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 7px 0; }
+  .hint { font-size: 12px; color: var(--ink-soft); margin: 10px 0 0; line-height: 1.5; }
+  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; min-width: 0; }
+  canvas { max-width: 100%; max-height: 100%; border: 1px solid var(--hairline); border-radius: 8px; cursor: crosshair; }
+  @media (max-width: 720px) {
+    body { flex-direction: column; height: auto; overflow: auto; }
+    aside { width: 100%; border-right: none; border-bottom: 1px solid var(--hairline); }
+    main { min-height: 60vh; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <h1>The Sand Sings</h1>
+  <p class="sub">dust gathers where the plate is still</p>
+
+  <fieldset>
+    <legend>The tone</legend>
+    <label>Mode n <input type="range" id="n" min="1" max="12" value="3" step="1"><span class="val" id="nv">3</span></label>
+    <label>Mode m <input type="range" id="m" min="1" max="12" value="5" step="1"><span class="val" id="mv">5</span></label>
+    <label>Blend <input type="range" id="s" min="-100" max="100" value="0" step="1"><span class="val" id="sv">0</span></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>The dust</legend>
+    <label>Grains <input type="range" id="count" min="2000" max="40000" value="18000" step="500"><span class="val" id="countv">18000</span></label>
+    <label>Hearing <input type="range" id="eta" min="1" max="60" value="22" step="1"><span class="val" id="etav">22</span></label>
+    <label>Wind <input type="range" id="wind" min="0" max="100" value="18" step="1"><span class="val" id="windv">18</span></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>The plate</legend>
+    <label>Shape
+      <select id="shape">
+        <option value="square">square</option>
+        <option value="round">round</option>
+      </select>
+    </label>
+    <label>Palette
+      <select id="palette">
+        <option value="salt">salt</option>
+        <option value="rust">rust</option>
+        <option value="gold">pyrite gold</option>
+        <option value="verdigris">verdigris</option>
+      </select>
+    </label>
+    <div class="check"><input type="checkbox" id="trails" checked><span>Trails</span></div>
+    <div class="check"><input type="checkbox" id="hum"><span>Hum the tone</span></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Rites</legend>
+    <div class="row">
+      <button class="primary" id="strike">Strike</button>
+      <button id="pour">Pour more</button>
+    </div>
+    <div class="row">
+      <button id="rand">Cast bones</button>
+      <button id="save">Save PNG</button>
+    </div>
+    <p class="hint">Drag on the plate to scatter the dust. It will find its way back to the still places.</p>
+  </fieldset>
+</aside>
+<main><canvas id="cv" width="640" height="640"></canvas></main>
+
+<script>
+(function () {
+  "use strict";
+  const cv = document.getElementById("cv");
+  const ctx = cv.getContext("2d");
+  const $ = (id) => document.getElementById(id);
+  const ids = ["n", "m", "s", "count", "eta", "wind"];
+
+  const palettes = {
+    salt:      { bg: "#12100d", dust: "#e8dfcf" },
+    rust:      { bg: "#171210", dust: "#c06a3a" },
+    gold:      { bg: "#14110b", dust: "#d4a017" },
+    verdigris: { bg: "#101413", dust: "#7fb3a6" }
+  };
+  let grains = [];   // [x, y] in plate coords 0..1
+  let raf = null;
+  let audio = null;
+
+  function val(id) { return parseFloat($(id).value); }
+  function showVals() { ids.forEach(id => { $(id + "v").textContent = $(id).value; }); }
+
+  function f(x, y, n, m, s) {
+    return Math.sin(n * Math.PI * x) * Math.sin(m * Math.PI * y)
+         + s * Math.sin(m * Math.PI * x) * Math.sin(n * Math.PI * y);
+  }
+
+  function grad(x, y, n, m, s) {
+    const p = Math.PI;
+    const dx = n * p * Math.cos(n * p * x) * Math.sin(m * p * y)
+             + s * m * p * Math.cos(m * p * x) * Math.sin(n * p * y);
+    const dy = m * p * Math.sin(n * p * x) * Math.cos(m * p * y)
+             + s * n * p * Math.sin(m * p * x) * Math.cos(n * p * y);
+    return [dx, dy];
+  }
+
+  function strike() {
+    grains = [];
+    const count = Math.round(val("count"));
+    for (let i = 0; i < count; i++) grains.push([Math.random(), Math.random()]);
+    paintGround();
+  }
+
+  function pour() {
+    const want = Math.round(val("count"));
+    while (grains.length < want) grains.push([Math.random(), Math.random()]);
+    if (grains.length > want) grains.length = want;
+  }
+
+  function paintGround() {
+    const p = palettes[$("palette").value];
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    const c = cv.width / 2;
+    if ($("shape").value === "round") {
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.beginPath();
+      ctx.arc(c, c, c - 6, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  function step() {
+    const n = val("n"), m = val("m"), s = val("s") / 100;
+    const eta = val("eta") / 40000;
+    const wind = val("wind") / 100;
+    const round = $("shape").value === "round";
+    const c = cv.width / 2;
+    const p = palettes[$("palette").value];
+
+    if (!$("trails").checked) paintGround();
+    else {
+      ctx.fillStyle = hexA(p.bg, 0.28);
+      ctx.fillRect(0, 0, cv.width, cv.height);
+    }
+
+    ctx.fillStyle = p.dust;
+    for (const g of grains) {
+      const [x, y] = g;
+      const fv = f(x, y, n, m, s);
+      const [gx, gy] = grad(x, y, n, m, s);
+      // slide down the gradient of the vibration energy f^2
+      let vx = -fv * gx * eta * cv.width;
+      let vy = -fv * gy * eta * cv.height;
+      // wind: random flutter
+      vx += (Math.random() - 0.5) * wind * 2;
+      vy += (Math.random() - 0.5) * wind * 2;
+      // mouse push
+      if (mouse.down) {
+        const dx = x - mouse.x, dy = y - mouse.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 0.01 && d2 > 1e-6) {
+          const d = Math.sqrt(d2);
+          const push = (0.1 - d) * 0.5;
+          vx += (dx / d) * push;
+          vy += (dy / d) * push;
+        }
+      }
+      let nx = x + vx, ny = y + vy;
+      if (nx < 0) nx = -nx; else if (nx > 1) nx = 2 - nx;
+      if (ny < 0) ny = -ny; else if (ny > 1) ny = 2 - ny;
+      if (round) {
+        const rx = nx - 0.5, ry = ny - 0.5;
+        if (rx * rx + ry * ry > 0.25) { nx = x; ny = y; }
+      }
+      g[0] = nx; g[1] = ny;
+      ctx.fillRect(nx * cv.width, ny * cv.height, 1.2, 1.2);
+    }
+    raf = requestAnimationFrame(step);
+  }
+
+  function hexA(hex, a) {
+    const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r},${g},${b},${a})`;
+  }
+
+  // mouse in plate coords
+  const mouse = { x: 0, y: 0, down: false };
+  function toPlate(e) {
+    const r = cv.getBoundingClientRect();
+    mouse.x = (e.clientX - r.left) / r.width;
+    mouse.y = (e.clientY - r.top) / r.height;
+  }
+  cv.addEventListener("pointerdown", (e) => { mouse.down = true; toPlate(e); cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", (e) => { if (mouse.down) toPlate(e); });
+  cv.addEventListener("pointerup", () => { mouse.down = false; });
+
+  // hum: two quiet sines tied to the modes
+  function setHum(on) {
+    if (on && !audio) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audio = new AC();
+      const master = audio.createGain();
+      master.gain.value = 0.05;
+      master.connect(audio.destination);
+      audio._o1 = audio.createOscillator();
+      audio._o2 = audio.createOscillator();
+      audio._g1 = audio.createGain(); audio._g1.gain.value = 0.5;
+      audio._g2 = audio.createGain(); audio._g2.gain.value = 0.5;
+      audio._o1.connect(audio._g1).connect(master);
+      audio._o2.connect(audio._g2).connect(master);
+      audio._o1.start(); audio._o2.start();
+    }
+    if (audio) {
+      if (on && audio.state === "suspended") audio.resume();
+      audio._o1.frequency.value = 110 + val("n") * 40;
+      audio._o2.frequency.value = 110 + val("m") * 40;
+      audio._masterOn = on;
+      const t = audio.currentTime;
+      [audio._g1, audio._g2].forEach(g => g.gain.linearRampToValueAtTime(on ? 0.5 : 0.0001, t + 0.3));
+    }
+  }
+
+  ids.forEach(id => $(id).addEventListener("input", () => { showVals(); if ($("hum").checked) setHum(true); }));
+  $("palette").addEventListener("change", paintGround);
+  $("shape").addEventListener("change", paintGround);
+  $("strike").addEventListener("click", () => { strike(); });
+  $("pour").addEventListener("click", pour);
+  $("save").addEventListener("click", () => {
+    const a = document.createElement("a");
+    a.href = cv.toDataURL("image/png");
+    a.download = "the-sand-sings.png";
+    a.click();
+  });
+  $("rand").addEventListener("click", () => {
+    $("n").value = 1 + Math.floor(Math.random() * 12);
+    $("m").value = 1 + Math.floor(Math.random() * 12);
+    $("s").value = Math.floor(Math.random() * 200) - 100;
+    $("eta").value = 8 + Math.floor(Math.random() * 40);
+    $("wind").value = Math.floor(Math.random() * 40);
+    const keys = Object.keys(palettes);
+    $("palette").value = keys[Math.floor(Math.random() * keys.length)];
+    $("shape").value = Math.random() < 0.5 ? "square" : "round";
+    showVals();
+    paintGround();
+  });
+  $("hum").addEventListener("change", () => setHum($("hum").checked));
+
+  showVals();
+  strike();
+  step();
+})();
+</script>
+</body>
+</html>
