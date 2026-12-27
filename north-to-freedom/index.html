@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>The Underground Railroad</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/overlay.css">
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD Overlay -->
+    <div id="hud">
+      <!-- Top bar -->
+      <div id="top-bar">
+        <div id="objective-panel">
+          <span class="icon">🕯️</span>
+          <span id="objective-text">Establish stations along the line — guide the freedom seekers north!</span>
+        </div>
+        <div id="conversion-panel">
+          <span id="conversion-status">Approach a building to recruit it</span>
+        </div>
+      </div>
+
+      <!-- Alert banner -->
+      <div id="alert-banner" class="hidden">
+        <span id="alert-text">SLAVE CATCHERS SPOTTED YOU!</span>
+      </div>
+
+      <!-- Runner stats panel (top-left) -->
+      <div id="runner-stats">
+        <h3>Freedom Seekers</h3>
+        <div class="stat-row"><span class="icon">⛓️‍💥</span> Seeking liberty: <strong id="pool-total">200</strong></div>
+        <div class="stat-row"><span class="icon">🌙</span> On the line: <strong id="active-count">3</strong></div>
+        <div class="stat-row"><span class="icon">🤝</span> Joined the cause: <strong id="recruited-count">0</strong> / 200</div>
+        <div class="stat-row"><span class="dot fled"></span> Reached Canada: <strong id="freed-count">0</strong></div>
+        <div class="stat-row"><span class="dot caught"></span> Recaptured: <strong id="captured-count">0</strong></div>
+        <div class="stat-row"><span class="dot killed"></span> Lost: <strong id="killed-count">0</strong></div>
+        <div class="stat-row"><span class="dot remaining-dot"></span> Yet to come: <strong id="remaining-count">200</strong></div>
+        <div class="stat-row morale-row">Hope: <strong id="morale-bar">.......... ..........</strong> <span id="morale-text">50%</span></div>
+      </div>
+
+      <!-- Station & building info (bottom-left) -->
+      <div id="safehouse-info">
+        <div class="info-row">
+          <span class="icon">🏡</span>
+          Stations active: <strong id="sh-current">0</strong>
+        </div>
+        <div class="info-row">
+          <span class="icon">🏚️</span>
+          Buildings left: <strong id="houses-remaining">200</strong>
+        </div>
+      </div>
+
+      <!-- Clock -->
+      <div id="clock-container">
+        <span id="clock-time">6:00 AM</span>
+      </div>
+
+      <!-- Minimap -->
+      <div id="minimap-container">
+        <canvas id="minimap-canvas"></canvas>
+      </div>
+
+      <!-- Debug: Interstitial Tester button -->
+      <button id="debug-interstitial-btn" title="Debug: show interstitial list">🃏</button>
+      <div id="debug-interstitial-menu" class="hidden">
+        <div class="debug-interstitial-header">Interstitial Tester — pick one:</div>
+      </div>
+
+      <!-- Bottom hint -->
+      <div id="hint-bar">
+        WASD to move · Approach buildings to recruit allies · Freedom seekers follow the stars north
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div id="notifications"></div>
+
+    <!-- Generic overlay (pause, interstitial cards, images, videos) -->
+    <div id="generic-overlay" class="overlay-screen hidden">
+      <div id="overlay-content" class="overlay-content"></div>
+    </div>
+
+    <!-- Start screen -->
+    <div id="start-screen" class="overlay-screen">
+        <div class="overlay-content">
+          <h1>⭐ North to Freedom</h1>
+          <p class="subtitle">The Underground Railroad</p>
+          <hr width="40%">
+          <div class="overlay-card-body">
+              <p>
+                You play an newbie Abolitionist organizer, helping to establish
+                safe houses where people fleeing slavery can find safety. Controls 
+                are WASD to move, and mouseclick on a house to make a safe house.
+                This game is for young adults and adults, not children.
+              </p>
+
+              <fieldset id="conductor-select">
+                <legend>Allied organizers on the line:</legend>
+                <label><input type="radio" name="npc-conductors" value="0"> None — you're alone</label>
+                <label><input type="radio" name="npc-conductors" value="1"> 1 more organizer</label>
+                <label><input type="radio" name="npc-conductors" value="2" checked> 2 more organizers</label>
+                <label><input type="radio" name="npc-conductors" value="3"> 3 more organizers</label>
+              </fieldset>
+
+          </div>
+          <button id="start-btn" class="primary-btn">Follow the Stars</button>
+          &nbsp;
+      </div>
+    </div>
+
+    <!-- Victory overlay -->
+    <div id="victory-screen" class="overlay-screen hidden">
+      <h1>⭐ Liberty Achieved</h1>
+      <p id="victory-message">Every soul reached freedom.</p>
+      <button id="play-again-btn" class="primary-btn">Try Again</button>
+    </div>
+  </div>
+  <script src="js/config.js"></script>
+
+  <script src="js/time.js"></script>
+  <script src="js/constants.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/spatial.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/runners.js"></script>
+  <script src="js/patrols.js"></script>
+  <script src="js/npcs.js"></script>
+  <script src="js/players.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/overlay.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

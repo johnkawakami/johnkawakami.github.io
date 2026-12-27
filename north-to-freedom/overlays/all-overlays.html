@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overlay Layout Test</title>
+  <link rel="stylesheet" href="../css/overlay.css">
+  <style>
+    /* Re-declare font faces with paths relative to this page (file:// workaround) */
+    @font-face {
+      font-family: 'Gravitas One';
+      src: url('../fonts/GravitasOne-Regular.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Libre Caslon Text';
+      src: url('../fonts/LibreCaslonText-Regular.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Libre Caslon Text';
+      src: url('../fonts/LibreCaslonText-Italic.ttf') format('truetype');
+      font-weight: normal;
+      font-style: italic;
+    }
+    @font-face {
+      font-family: 'Libre Caslon Text';
+      src: url('../fonts/LibreCaslonText-Bold.ttf') format('truetype');
+      font-weight: bold;
+      font-style: normal;
+    }
+  </style>
+  <style>
+    /* Page chrome — not from overlay.css */
+
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background: #1a1410;
+      color: #dcc8a9;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 9999;
+      background: #1a1410ee;
+      backdrop-filter: blur(8px);
+      padding: 12px 24px;
+      border-bottom: 1px solid rgba(200, 160, 80, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #d4a843;
+    }
+
+    header code {
+      font-size: 0.85rem;
+      color: #a89878;
+    }
+
+    #manifest {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      padding: 32px;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* Each overlay slot — contains one cloned overlay */
+    .overlay-slot {
+      width: 800px;
+      height: 600px;
+      position: relative;
+      border: 1px solid rgba(200, 160, 80, 0.2);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #0a0a1a;
+      flex-shrink: 0;
+    }
+
+    .overlay-slot-label {
+      position: absolute;
+      top: 4px;
+      left: 8px;
+      z-index: 9999;
+      font-size: 11px;
+      font-family: monospace;
+      color: rgba(255,255,255,0.5);
+      pointer-events: none;
+    }
+
+    /* Deconflict the overlay-screen so it fills the slot, not the viewport */
+    .overlay-slot .overlay-screen {
+      position: absolute;
+      inset: 0;
+    }
+
+    /* Deconflict duplicate IDs by scoping them inside each slot */
+    .overlay-slot [id] {
+      /* IDs are made unique per-slot in JS, this is just a safety net */
+    }
+
+    .error-msg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #c44;
+      font-size: 13px;
+      font-family: monospace;
+      text-align: center;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Overlay Layout Test</h1>
+  <code>overlays/*.html &middot; css/overlay.css</code>
+</header>
+
+<div id="manifest"></div>
+
+<script>
+(async () => {
+  const manifest = document.getElementById('manifest');
+
+  // List of overlay files to load (exclude layout-test.html itself)
+  const overlays = [
+    'pause',
+    'about-this-game',
+    'five-freed',
+    'first-arsonist-killed',
+    'first-fighter-killed',
+    'first-npc-station',
+    'first-runner-jailed',
+    'fifth-patrol-killed',
+    'second-station-burned',
+    'twentieth-station',
+    'twenty-freed',
+    'fifty-freed',
+    'tenth-fighter-killed',
+    'seventy-freed',
+    'fiftieth-station',
+  ];
+
+  for (const name of overlays) {
+    // Create the slot
+    const slot = document.createElement('div');
+    slot.className = 'overlay-slot';
+
+    const label = document.createElement('div');
+    label.className = 'overlay-slot-label';
+    label.textContent = `${name}.html`;
+    slot.appendChild(label);
+
+    try {
+      const resp = await fetch(`${name}.html?t=${Date.now()}`, {
+        cache: 'no-store'
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const html = await resp.text();
+
+      // Parse the HTML fragment
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+
+      // Grab the body contents (the actual overlay markup)
+      const innerFragment = doc.body.cloneNode(true);
+
+      // Wrap in overlay-content so CSS styles (background, outline, etc.) apply
+      const wrapper = document.createElement('div');
+      wrapper.className = 'overlay-content';
+      Array.from(innerFragment.childNodes).forEach(node => wrapper.appendChild(node));
+
+      // Deconflict IDs: prepend a unique prefix so multiple copies don't clash
+      const prefix = `ov-${name}--`;
+      wrapper.querySelectorAll('[id]').forEach(el => {
+        el.id = prefix + el.id;
+      });
+      // Also fix any aria-* or for attributes that reference those IDs
+      wrapper.querySelectorAll('*').forEach(el => {
+        ['aria-controls', 'aria-labelledby', 'for'].forEach(attr => {
+          const val = el.getAttribute(attr);
+          if (val) {
+            el.setAttribute(attr, val.split(' ').map(id => {
+              return wrapper.querySelector(`#${id}`) ? prefix + id : id;
+            }).join(' '));
+          }
+        });
+      });
+
+      slot.appendChild(wrapper);
+    } catch (err) {
+      const errDiv = document.createElement('div');
+      errDiv.className = 'error-msg';
+      errDiv.textContent = `Failed to load ${name}.html\n${err.message}`;
+      slot.appendChild(errDiv);
+    }
+
+    manifest.appendChild(slot);
+  }
+})();
+</script>
+
+</body>
+</html>

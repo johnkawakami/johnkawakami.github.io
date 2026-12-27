@@ -1,0 +1,175 @@
+
+<!-- sketchpad to work out some of the CSS and layouts that will be used
+	 in overlays. -->
+
+
+<html>
+	<head><title>scratch</title>
+<!-- styles here are from style.css and should be copied over to style.css -->
+<style>
+ /* copy the overlay card css over */
+
+@font-face {
+  font-family: 'Gravitas One';
+  src: url('../fonts/GravitasOne-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Libre Caslon Text';
+  src: url('../fonts/LibreCaslonText-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Libre Caslon Text';
+  src: url('../fonts/LibreCaslonText-Italic.ttf') format('truetype');
+  font-weight: normal;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'Libre Caslon Text';
+  src: url('../fonts/LibreCaslonText-Bold.ttf') format('truetype');
+  font-weight: bold;
+  font-style: normal;
+}
+
+.overlay-screen {
+  font-size: 1rem;
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  text-align: center;
+  padding: 40px;
+}
+
+#generic-overlay {
+  background: rgba(2,2,2, 0.9);
+  backdrop-filter: blur(4px);
+}
+
+/* Generic overlay inner wrapper */
+.overlay-content {
+  outline: 1px solid white;
+  outline-offset: 1px;
+  padding: 2rem 0;
+  background: #f0efe9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 800px;
+  width: 90%;
+}
+
+.overlay-screen h1 {
+  font-family: 'Gravitas One', Georgia, serif;
+  font-size: 2.3rem;
+  text-transform: uppercase;
+  color: black;
+  margin: 0.5rem;
+  padding: 0;
+}
+
+.overlay-screen .subtitle {
+  font-family: 'Libre Caslon Text', Georgia, serif;
+  font-size: 2.1rem;
+  color: #b8a888;
+  font-style: italic;
+}
+
+.overlay-card-body {
+  font-family: 'Libre Caslon Text', Georgia, serif;
+  color: black;
+  font-size: 1.4rem;
+  line-height: 1.9rem;
+  max-width: 560px;
+  text-align: left;
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: 0x;
+  margin: 0x;
+}
+
+.overlay-card-body a {
+  color: dark;
+  font-weight: bold;
+}
+
+.overlay-card-body .youtube {
+  margin-top: 1rem;
+  text-align: center;
+}
+.overlay-card-body .youtube iframe {
+  width: 480px;
+  height: 270px;
+  border: 1px solid black;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #8a0000, #9a0000);
+  border: 1px solid #8b7355;
+  color: #dcc8a9;
+  font-family: 'Gravitas One', Georgia, serif;
+  font-size: 18px;
+  font-weight: bold;
+  padding: 16px 48px;
+  margin-top: 1rem;
+  border-radius: 4px;
+  outline: 1px solid black;
+  outline-offset: 1px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  letter-spacing: 1px;
+}
+.primary-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 30px rgba(139,115,85,0.5);
+  background: linear-gradient(135deg, #8a0000, #9a0000);
+}
+
+/* Close button spacing */
+.overlay-close-btn {
+  margin-top: 8px;
+}
+</style>
+
+
+	</head>
+	<body>
+<!-- html wrapper top section start -->
+<div id="generic-overlay" class="overlay-screen">
+  <div class="overlay-content">
+<!-- html wrapper top section end -->
+
+<!-- overlay content start -->
+<h1>FOUR WORD TITLE HERE</h1>
+
+<div class="overlay-card-body">
+  <p>
+    Five people have safely crossed into the North.
+    Word is getting around. Twenty-five words is around three
+    lines of news. <a href="#">Link goes here.</a>
+  </p>
+
+  <div class="youtube">
+    <iframe src="https://www.youtube.com/embed/Fu3laL5VYdM?si=BT87HbLs-M4Frvmk" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  </div>
+</div>
+<!-- overlay content end -->
+
+<!-- html wrapper bottom section start -->
+<button class="primary-btn" data-overlay-close>Continue</button>
+<!-- html wrapper bottom section end -->
+  </div>
+</div>
+	</body>
+</html>
