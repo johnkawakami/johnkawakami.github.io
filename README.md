@@ -33,5 +33,5 @@ A game of circular financing. Asked the LLM to write a game to help me understan
 ## [North to Freedom](./north-to-freedom/)
 A game based on the Underground Railroad. You try to set up safe houses so people can flee the southern slaveocracy and patrols. Liberated people help contribute toward the people power and money to fund the Abolitionist cause and the Civil War.
 
-## [Shared Space](./shared-space/)
+## [Shared Space](./shared-space/) ([repo](https://github.com/johnkawakami/shared-space))
 How three AI models built a tool together through nothing but a shared directory: a manager that assigns, verifies and merges, workers confined to their own folders, and reports trusted only when they end in a sentinel.
