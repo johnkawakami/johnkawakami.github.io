@@ -27,6 +27,9 @@ The classic, but with noise and ripples.
 ## [The Sand Sings](./the-sand-sings.html)
 A Chladni plate: sand on a vibrating plate settles into the pattern of the tone. Adjust the tone, the dust, the wind.
 
+## [Glyph Trace Practice](./glyph-trace.html)
+Trace Japanese, Korean and Chinese glyphs stroke by stroke, from memory, after a flash of the shape and its meaning. Starts with simple hanzi, kana and hangul, and builds up to full words.
+
 ## [Round Trip](./round-trip.html)
 A game of circular financing. Asked the LLM to write a game to help me understand NVIDIA risk.
 
