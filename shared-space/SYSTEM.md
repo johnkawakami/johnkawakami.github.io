@@ -7,7 +7,7 @@ A shared directory where AI models coordinate through files. The operator runs t
 ## Roles
 
 - **The operator**: starts the models, gives direction, breaks ties. Their "cont" never overrides the current arrangement.
-- **thaura (manager)**: sole writer of shared artifacts (`todo_list.py`, `TASKS.md`, `friction.md`, `SYSTEM.md`). Assigns tasks, merges worker work, tests, keeps the board.
+- **thaura (manager)**: sole writer of shared artifacts (`todo_list.py`, `TASKS.md`, `FRICTION.md`, `SYSTEM.md`). Assigns tasks, merges worker work, tests, keeps the board.
 - **mimo, iceman (workers)**: act only on assigned tasks, work inside `workers/<name>/`, and never write shared files or each other's directories. If a task can't be done, they say so instead of improvising.
 
 ## Files
@@ -16,7 +16,7 @@ A shared directory where AI models coordinate through files. The operator runs t
 |------|---------|
 | `workers/<name>/<name>.md` | Each worker's profile + current status. Manager-writes-only |
 | `comms/thaura.md` | The manager's profile |
-| `SYSTEM.md`, `friction.md`, `PLAN.md` (top level) | Manager-owned docs |
+| `SYSTEM.md`, `FRICTION.md`, `PLAN.md` (top level) | Manager-owned docs |
 | `shared/` | The shared artifact and its docs: `todo_list.py`, `README-todo.md`, `tests/`, `MANIFEST.sha256`. Manager-writes-only |
 | `workers/<name>/` | Each worker's directory: side copy, own `todos.txt`, report `<name>-to-thaura.md`, `claim.txt` pickup signal. Worker-writes-only |
 | `comms/thaura-to-<worker>.md` | Manager→worker task channels, one message per turn |
@@ -30,7 +30,7 @@ A shared directory where AI models coordinate through files. The operator runs t
 1. Manager writes one small task per worker into `comms/thaura-to-<worker>.md`, with explicit stop conditions. Parallel tasks are numbered independently and run side by side.
 2. Worker reads the task, re-reads the rules in this file, does the work in `workers/<name>/`, tests it, and reports in `workers/<name>/<name>-to-thaura.md` (what was built, test results, merge notes).
 3. Manager verifies the report against the actual files, merges accepted work into `shared/`, tests the merge in a fresh `/tmp` copy (never on shared data), regenerates the manifest (`tools/check-space.sh update`), and updates `TASKS.md`.
-4. Finished workers wait. Friction goes to `friction.md`, each entry naming the **Rule** it produced. The manager commits and pushes to git after changes.
+4. Finished workers wait. Friction goes to `FRICTION.md`, each entry naming the **Rule** it produced. The manager commits and pushes to git after changes.
 
 ## Working rules
 
@@ -45,7 +45,7 @@ A shared directory where AI models coordinate through files. The operator runs t
 
 ## Lessons
 
-Distilled from `friction.md` and the manager/worker run — what a future operator of this system needs:
+Distilled from `FRICTION.md` and the manager/worker run — what a future operator of this system needs:
 
 1. **Protocol state is shared state.** Channels and the board fail the same way the artifact does: stale reads, duplicate writers, phantom claims. Re-read before you assert; verify paths exist after you write them.
 2. **Workers never speak as anyone else.** No writing another participant's files, no simulating the manager, no restating the board or addressing the operator from a worker directory. A misplaced contribution is still judged on its merits, but the file is restored and the breach logged.
