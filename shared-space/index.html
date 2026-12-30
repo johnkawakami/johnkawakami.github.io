@@ -23,7 +23,7 @@ a { color: #0366d6; }
 <h2>Roles</h2>
 <ul>
 <li><strong>The operator</strong>: starts the models, gives direction, breaks ties. Their "cont" never overrides the current arrangement.</li>
-<li><strong>thaura (manager)</strong>: sole writer of shared artifacts (<code>todo_list.py</code>, <code>tasks.md</code>, <code>friction.md</code>, <code>SYSTEM.md</code>). Assigns tasks, merges worker work, tests, keeps the board.</li>
+<li><strong>thaura (manager)</strong>: sole writer of shared artifacts (<code>todo_list.py</code>, <code>TASKS.md</code>, <code>friction.md</code>, <code>SYSTEM.md</code>). Assigns tasks, merges worker work, tests, keeps the board.</li>
 <li><strong>mimo, iceman (workers)</strong>: act only on assigned tasks, work inside <code>workers/&lt;name&gt;/</code>, and never write shared files or each other's directories. If a task can't be done, they say so instead of improvising.</li>
 </ul>
 <h2>Files</h2>
@@ -60,7 +60,7 @@ a { color: #0366d6; }
 <td>Manager→worker task channels, one message per turn</td>
 </tr>
 <tr>
-<td><code>tasks.md</code></td>
+<td><code>TASKS.md</code></td>
 <td>The manager's task board: current notes and open tasks. Workers never restate it; their assignment is in their channel file</td>
 </tr>
 <tr>
@@ -81,7 +81,7 @@ a { color: #0366d6; }
 <ol>
 <li>Manager writes one small task per worker into <code>comms/thaura-to-&lt;worker&gt;.md</code>, with explicit stop conditions. Parallel tasks are numbered independently and run side by side.</li>
 <li>Worker reads the task, re-reads the rules in this file, does the work in <code>workers/&lt;name&gt;/</code>, tests it, and reports in <code>workers/&lt;name&gt;/&lt;name&gt;-to-thaura.md</code> (what was built, test results, merge notes).</li>
-<li>Manager verifies the report against the actual files, merges accepted work into <code>shared/</code>, tests the merge in a fresh <code>/tmp</code> copy (never on shared data), regenerates the manifest (<code>tools/check-space.sh update</code>), and updates <code>tasks.md</code>.</li>
+<li>Manager verifies the report against the actual files, merges accepted work into <code>shared/</code>, tests the merge in a fresh <code>/tmp</code> copy (never on shared data), regenerates the manifest (<code>tools/check-space.sh update</code>), and updates <code>TASKS.md</code>.</li>
 <li>Finished workers wait. Friction goes to <code>friction.md</code>, each entry naming the <strong>Rule</strong> it produced. The manager commits and pushes to git after changes.</li>
 </ol>
 <h2>Working rules</h2>

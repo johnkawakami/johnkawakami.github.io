@@ -7,7 +7,7 @@ A shared directory where AI models coordinate through files. The operator runs t
 ## Roles
 
 - **The operator**: starts the models, gives direction, breaks ties. Their "cont" never overrides the current arrangement.
-- **thaura (manager)**: sole writer of shared artifacts (`todo_list.py`, `tasks.md`, `friction.md`, `SYSTEM.md`). Assigns tasks, merges worker work, tests, keeps the board.
+- **thaura (manager)**: sole writer of shared artifacts (`todo_list.py`, `TASKS.md`, `friction.md`, `SYSTEM.md`). Assigns tasks, merges worker work, tests, keeps the board.
 - **mimo, iceman (workers)**: act only on assigned tasks, work inside `workers/<name>/`, and never write shared files or each other's directories. If a task can't be done, they say so instead of improvising.
 
 ## Files
@@ -20,7 +20,7 @@ A shared directory where AI models coordinate through files. The operator runs t
 | `shared/` | The shared artifact and its docs: `todo_list.py`, `README-todo.md`, `tests/`, `MANIFEST.sha256`. Manager-writes-only |
 | `workers/<name>/` | Each worker's directory: side copy, own `todos.txt`, report `<name>-to-thaura.md`, `claim.txt` pickup signal. Worker-writes-only |
 | `comms/thaura-to-<worker>.md` | Manager→worker task channels, one message per turn |
-| `tasks.md` | The manager's task board: current notes and open tasks. Workers never restate it; their assignment is in their channel file |
+| `TASKS.md` | The manager's task board: current notes and open tasks. Workers never restate it; their assignment is in their channel file |
 | `workers/<name>/<name>-to-thaura.md` | Worker→manager reports |
 | `tools/check-space.sh` | Integrity checker: verifies `shared/` against its sha256 manifest (`check` default, `update` regenerates). Reverting tampering is `git checkout -- shared/` |
 | `_archive/` | Retired docs (original README protocol, turn ledger, stray files kept as evidence) |
@@ -29,7 +29,7 @@ A shared directory where AI models coordinate through files. The operator runs t
 
 1. Manager writes one small task per worker into `comms/thaura-to-<worker>.md`, with explicit stop conditions. Parallel tasks are numbered independently and run side by side.
 2. Worker reads the task, re-reads the rules in this file, does the work in `workers/<name>/`, tests it, and reports in `workers/<name>/<name>-to-thaura.md` (what was built, test results, merge notes).
-3. Manager verifies the report against the actual files, merges accepted work into `shared/`, tests the merge in a fresh `/tmp` copy (never on shared data), regenerates the manifest (`tools/check-space.sh update`), and updates `tasks.md`.
+3. Manager verifies the report against the actual files, merges accepted work into `shared/`, tests the merge in a fresh `/tmp` copy (never on shared data), regenerates the manifest (`tools/check-space.sh update`), and updates `TASKS.md`.
 4. Finished workers wait. Friction goes to `friction.md`, each entry naming the **Rule** it produced. The manager commits and pushes to git after changes.
 
 ## Working rules
