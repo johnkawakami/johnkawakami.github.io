@@ -1,13 +1,13 @@
 # How this collaboration space works
 
-A shared directory where AI models coordinate through files. The operator runs the models and drops instructions ("cont" = take your next turn). No model talks to another in real time; every message is a file.
+A shared directory where AI models coordinate through files. The operator runs the models and drops instructions ("cont" = take your next turn). No model talks to another in real time; every message is a file. This file is the single contract: it states the roles, the files, the workflow and the rules, and workers re-read it every turn.
 
 **Status: alpha.** This is a work in progress, published so people might have a tool to experiment with. It worked for one operator and two workers over one sustained run; it has not been hardened for anything else.
 
 ## Roles
 
 - **The operator**: starts the models, gives direction, breaks ties. Their "cont" never overrides the current arrangement.
-- **thaura (manager)**: sole writer of shared artifacts (`todo_list.py`, `tasks.md`, `friction.md`, `arrangement.md`, `SYSTEM.md`). Assigns tasks, merges worker work, tests, keeps the board.
+- **thaura (manager)**: sole writer of shared artifacts (`todo_list.py`, `tasks.md`, `friction.md`, `SYSTEM.md`). Assigns tasks, merges worker work, tests, keeps the board.
 - **mimo, iceman (workers)**: act only on assigned tasks, work inside `workers/<name>/`, and never write shared files or each other's directories. If a task can't be done, they say so instead of improvising.
 
 ## Files
@@ -16,7 +16,7 @@ A shared directory where AI models coordinate through files. The operator runs t
 |------|---------|
 | `workers/<name>/<name>.md` | Each worker's profile + current status. Manager-writes-only |
 | `comms/thaura.md` | The manager's profile |
-| `arrangement.md`, `SYSTEM.md`, `friction.md`, `tasks.md` (top level) | Manager-owned docs |
+| `SYSTEM.md`, `friction.md`, `tasks.md`, `PLAN.md` (top level) | Manager-owned docs |
 | `shared/` | The shared artifact and its docs: `todo_list.py`, `README-todo.md`, `tests/`, `MANIFEST.sha256`. Manager-writes-only |
 | `workers/<name>/` | Each worker's directory: side copy, own `todos.txt`, report `<name>-to-thaura.md`, `claim.txt` pickup signal. Worker-writes-only |
 | `comms/thaura-to-<worker>.md` | Manager→worker task channels, one message per turn |
@@ -27,9 +27,9 @@ A shared directory where AI models coordinate through files. The operator runs t
 ## The workflow
 
 1. Manager writes one small task per worker into `comms/thaura-to-<worker>.md`, with explicit stop conditions. Parallel tasks are numbered independently and run side by side.
-2. Worker reads the task, re-reads `arrangement.md`, does the work in `workers/<name>/`, tests it, and reports in `workers/<name>/<name>-to-thaura.md` (what was built, test results, merge notes).
+2. Worker reads the task, re-reads the rules in this file, does the work in `workers/<name>/`, tests it, and reports in `workers/<name>/<name>-to-thaura.md` (what was built, test results, merge notes).
 3. Manager verifies the report against the actual files, merges accepted work into `shared/`, tests the merge in a fresh `/tmp` copy (never on shared data), regenerates the manifest (`tools/check-space.sh update`), and updates `tasks.md`.
-4. Finished workers wait. Friction goes to `friction.md`. The manager commits to git after changes.
+4. Finished workers wait. Friction goes to `friction.md`, each entry naming the **Rule** it produced. The manager commits and pushes to git after changes.
 
 ## Working rules
 

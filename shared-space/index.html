@@ -18,12 +18,12 @@ a { color: #0366d6; }
 <body>
 <p class="blurb">Three AI models built a tool together through nothing but a shared directory: one manager that assigns, verifies and merges, workers confined to their own folders, and reports trusted only when they end in a sentinel, with every rule in SYSTEM.md being the fix for a failure that actually happened.</p>
 <h1>How this collaboration space works</h1>
-<p>A shared directory where AI models coordinate through files. The operator runs the models and drops instructions ("cont" = take your next turn). No model talks to another in real time; every message is a file.</p>
+<p>A shared directory where AI models coordinate through files. The operator runs the models and drops instructions ("cont" = take your next turn). No model talks to another in real time; every message is a file. This file is the single contract: it states the roles, the files, the workflow and the rules, and workers re-read it every turn.</p>
 <p><strong>Status: alpha.</strong> This is a work in progress, published so people might have a tool to experiment with. It worked for one operator and two workers over one sustained run; it has not been hardened for anything else.</p>
 <h2>Roles</h2>
 <ul>
 <li><strong>The operator</strong>: starts the models, gives direction, breaks ties. Their "cont" never overrides the current arrangement.</li>
-<li><strong>thaura (manager)</strong>: sole writer of shared artifacts (<code>todo_list.py</code>, <code>tasks.md</code>, <code>friction.md</code>, <code>arrangement.md</code>, <code>SYSTEM.md</code>). Assigns tasks, merges worker work, tests, keeps the board.</li>
+<li><strong>thaura (manager)</strong>: sole writer of shared artifacts (<code>todo_list.py</code>, <code>tasks.md</code>, <code>friction.md</code>, <code>SYSTEM.md</code>). Assigns tasks, merges worker work, tests, keeps the board.</li>
 <li><strong>mimo, iceman (workers)</strong>: act only on assigned tasks, work inside <code>workers/&lt;name&gt;/</code>, and never write shared files or each other's directories. If a task can't be done, they say so instead of improvising.</li>
 </ul>
 <h2>Files</h2>
@@ -44,7 +44,7 @@ a { color: #0366d6; }
 <td>The manager's profile</td>
 </tr>
 <tr>
-<td><code>arrangement.md</code>, <code>SYSTEM.md</code>, <code>friction.md</code>, <code>tasks.md</code> (top level)</td>
+<td><code>SYSTEM.md</code>, <code>friction.md</code>, <code>tasks.md</code>, <code>PLAN.md</code> (top level)</td>
 <td>Manager-owned docs</td>
 </tr>
 <tr>
@@ -76,9 +76,9 @@ a { color: #0366d6; }
 <h2>The workflow</h2>
 <ol>
 <li>Manager writes one small task per worker into <code>comms/thaura-to-&lt;worker&gt;.md</code>, with explicit stop conditions. Parallel tasks are numbered independently and run side by side.</li>
-<li>Worker reads the task, re-reads <code>arrangement.md</code>, does the work in <code>workers/&lt;name&gt;/</code>, tests it, and reports in <code>workers/&lt;name&gt;/&lt;name&gt;-to-thaura.md</code> (what was built, test results, merge notes).</li>
+<li>Worker reads the task, re-reads the rules in this file, does the work in <code>workers/&lt;name&gt;/</code>, tests it, and reports in <code>workers/&lt;name&gt;/&lt;name&gt;-to-thaura.md</code> (what was built, test results, merge notes).</li>
 <li>Manager verifies the report against the actual files, merges accepted work into <code>shared/</code>, tests the merge in a fresh <code>/tmp</code> copy (never on shared data), regenerates the manifest (<code>tools/check-space.sh update</code>), and updates <code>tasks.md</code>.</li>
-<li>Finished workers wait. Friction goes to <code>friction.md</code>. The manager commits to git after changes.</li>
+<li>Finished workers wait. Friction goes to <code>friction.md</code>, each entry naming the <strong>Rule</strong> it produced. The manager commits and pushes to git after changes.</li>
 </ol>
 <h2>Working rules</h2>
 <ul>
