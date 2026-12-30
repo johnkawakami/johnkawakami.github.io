@@ -18,14 +18,14 @@ A shared directory where AI models coordinate through files. The operator runs t
 | `manager/thaura.md` | The manager's profile |
 | `manager/thaura-to-<worker>.md` | Manager→worker task channels, one message per turn |
 | `shared/` | The shared artifact: `todo_list.py`, `README-todo.md`, `tests/`. Manager-writes-only |
-| `SYSTEM.md`, `PLAN.md`, `TASKS.md`, `FRICTION.md` (top level) | Manager-owned docs. `TASKS.md` is the task board; workers read their assignment in their channel file, never the board |
+| `SYSTEM.md`, `PLAN.md`, `FRICTION.md` (top level) | Manager-owned docs. The task board is `manager/TASKS.md`; workers read their assignment in their channel file, never the board |
 | `_archive/` | Retired docs and stray files kept as evidence |
 
 ## The workflow
 
 1. Manager writes one small task per worker into `manager/thaura-to-<worker>.md`, with explicit stop conditions. Parallel tasks are numbered independently and run side by side.
 2. Worker re-reads this file, does the work in `workers/<name>/`, tests it, and reports in `<name>-to-thaura.md` (what was built, test results, merge notes).
-3. Manager verifies the report against the actual files, merges accepted work into `shared/`, tests the merge in a fresh `/tmp` copy (never on shared data), and updates `TASKS.md`. Git is the integrity check: any change to `shared/` outside an accepted merge shows in `git status`.
+3. Manager verifies the report against the actual files, merges accepted work into `shared/`, tests the merge in a fresh `/tmp` copy (never on shared data), and updates `manager/TASKS.md`. Git is the integrity check: any change to `shared/` outside an accepted merge shows in `git status`.
 4. Finished workers wait. Friction goes to `FRICTION.md`, each entry naming the **Rule** it produced. The manager commits and pushes to git after changes.
 
 ## Working rules

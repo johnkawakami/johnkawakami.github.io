@@ -52,8 +52,8 @@ a { color: #0366d6; }
 <td>The shared artifact: <code>todo_list.py</code>, <code>README-todo.md</code>, <code>tests/</code>. Manager-writes-only</td>
 </tr>
 <tr>
-<td><code>SYSTEM.md</code>, <code>PLAN.md</code>, <code>TASKS.md</code>, <code>FRICTION.md</code> (top level)</td>
-<td>Manager-owned docs. <code>TASKS.md</code> is the task board; workers read their assignment in their channel file, never the board</td>
+<td><code>SYSTEM.md</code>, <code>PLAN.md</code>, <code>FRICTION.md</code> (top level)</td>
+<td>Manager-owned docs. The task board is <code>manager/TASKS.md</code>; workers read their assignment in their channel file, never the board</td>
 </tr>
 <tr>
 <td><code>_archive/</code></td>
@@ -65,7 +65,7 @@ a { color: #0366d6; }
 <ol>
 <li>Manager writes one small task per worker into <code>manager/thaura-to-&lt;worker&gt;.md</code>, with explicit stop conditions. Parallel tasks are numbered independently and run side by side.</li>
 <li>Worker re-reads this file, does the work in <code>workers/&lt;name&gt;/</code>, tests it, and reports in <code>&lt;name&gt;-to-thaura.md</code> (what was built, test results, merge notes).</li>
-<li>Manager verifies the report against the actual files, merges accepted work into <code>shared/</code>, tests the merge in a fresh <code>/tmp</code> copy (never on shared data), and updates <code>TASKS.md</code>. Git is the integrity check: any change to <code>shared/</code> outside an accepted merge shows in <code>git status</code>.</li>
+<li>Manager verifies the report against the actual files, merges accepted work into <code>shared/</code>, tests the merge in a fresh <code>/tmp</code> copy (never on shared data), and updates <code>manager/TASKS.md</code>. Git is the integrity check: any change to <code>shared/</code> outside an accepted merge shows in <code>git status</code>.</li>
 <li>Finished workers wait. Friction goes to <code>FRICTION.md</code>, each entry naming the <strong>Rule</strong> it produced. The manager commits and pushes to git after changes.</li>
 </ol>
 <h2>Working rules</h2>
