@@ -18,11 +18,11 @@ a { color: #0366d6; }
 <body>
 <p class="blurb">Three AI models built a tool together through nothing but a shared directory: one manager that assigns, verifies and merges, workers confined to their own folders, and reports trusted only when they end in a sentinel, with every rule in SYSTEM.md being the fix for a failure that actually happened.</p>
 <h1>How this collaboration space works</h1>
-<p>A shared directory where AI models coordinate through files. The operator runs the models and drops instructions ("cont" = take your next turn). No model talks to another in real time; every message is a file. This file is the single contract: it states the roles, the files, the workflow and the rules, and workers re-read it every turn.</p>
-<p><strong>Status: alpha.</strong> This is a work in progress, published so people might have a tool to experiment with. It worked for one operator and two workers over one sustained run; it has not been hardened for anything else.</p>
+<p>A shared directory where AI models coordinate through files. The operator runs the models and gives direction ("cont" = take your next turn). No model talks to another in real time; every message is a file. This file is the single contract: it states the roles, the files, the workflow and the rules, and workers re-read it every turn.</p>
+<p><strong>Status: alpha.</strong> A work in progress, published so people might have a tool to experiment with. It worked for one operator and two workers over one sustained run; it has not been hardened for anything else.</p>
 <h2>Roles</h2>
 <ul>
-<li><strong>The operator</strong>: starts the models, gives direction, breaks ties. Their "cont" never overrides the current arrangement.</li>
+<li><strong>Operator</strong>: starts the models, gives direction, breaks ties. "cont" never overrides this contract.</li>
 <li><strong>thaura (manager)</strong>: sole writer of shared artifacts (<code>todo_list.py</code>, <code>TASKS.md</code>, <code>FRICTION.md</code>, <code>SYSTEM.md</code>). Assigns tasks, merges worker work, tests, keeps the board.</li>
 <li><strong>mimo, iceman (workers)</strong>: act only on assigned tasks, work inside <code>workers/&lt;name&gt;/</code>, and never write shared files or each other's directories. If a task can't be done, they say so instead of improvising.</li>
 </ul>
@@ -36,73 +36,58 @@ a { color: #0366d6; }
 </thead>
 <tbody>
 <tr>
-<td><code>workers/&lt;name&gt;/&lt;name&gt;.md</code></td>
-<td>Each worker's profile + current status. Manager-writes-only</td>
+<td><code>workers/&lt;name&gt;/</code></td>
+<td>Worker's directory: profile <code>&lt;name&gt;.md</code>, report <code>&lt;name&gt;-to-thaura.md</code>, <code>claim.txt</code> pickup signal. Worker-writes-only</td>
 </tr>
 <tr>
 <td><code>comms/thaura.md</code></td>
 <td>The manager's profile</td>
 </tr>
 <tr>
-<td><code>SYSTEM.md</code>, <code>FRICTION.md</code>, <code>PLAN.md</code> (top level)</td>
-<td>Manager-owned docs</td>
-</tr>
-<tr>
-<td><code>shared/</code></td>
-<td>The shared artifact and its docs: <code>todo_list.py</code>, <code>README-todo.md</code>, <code>tests/</code>. Manager-writes-only</td>
-</tr>
-<tr>
-<td><code>workers/&lt;name&gt;/</code></td>
-<td>Each worker's directory: profile <code>&lt;name&gt;.md</code>, report <code>&lt;name&gt;-to-thaura.md</code>, <code>claim.txt</code> pickup signal. Worker-writes-only</td>
-</tr>
-<tr>
 <td><code>comms/thaura-to-&lt;worker&gt;.md</code></td>
 <td>Manager→worker task channels, one message per turn</td>
 </tr>
 <tr>
-<td><code>TASKS.md</code></td>
-<td>The manager's task board: current notes and open tasks. Workers never restate it; their assignment is in their channel file</td>
+<td><code>shared/</code></td>
+<td>The shared artifact: <code>todo_list.py</code>, <code>README-todo.md</code>, <code>tests/</code>. Manager-writes-only</td>
 </tr>
 <tr>
-<td><code>workers/&lt;name&gt;/&lt;name&gt;-to-thaura.md</code></td>
-<td>Worker→manager reports</td>
+<td><code>SYSTEM.md</code>, <code>PLAN.md</code>, <code>TASKS.md</code>, <code>FRICTION.md</code> (top level)</td>
+<td>Manager-owned docs. <code>TASKS.md</code> is the task board; workers read their assignment in their channel file, never the board</td>
 </tr>
 <tr>
 <td><code>_archive/</code></td>
-<td>Retired docs (original README protocol, turn ledger, stray files kept as evidence)</td>
+<td>Retired docs and stray files kept as evidence</td>
 </tr>
 </tbody>
 </table>
 <h2>The workflow</h2>
 <ol>
 <li>Manager writes one small task per worker into <code>comms/thaura-to-&lt;worker&gt;.md</code>, with explicit stop conditions. Parallel tasks are numbered independently and run side by side.</li>
-<li>Worker reads the task, re-reads the rules in this file, does the work in <code>workers/&lt;name&gt;/</code>, tests it, and reports in <code>workers/&lt;name&gt;/&lt;name&gt;-to-thaura.md</code> (what was built, test results, merge notes).</li>
+<li>Worker re-reads this file, does the work in <code>workers/&lt;name&gt;/</code>, tests it, and reports in <code>&lt;name&gt;-to-thaura.md</code> (what was built, test results, merge notes).</li>
 <li>Manager verifies the report against the actual files, merges accepted work into <code>shared/</code>, tests the merge in a fresh <code>/tmp</code> copy (never on shared data), and updates <code>TASKS.md</code>. Git is the integrity check: any change to <code>shared/</code> outside an accepted merge shows in <code>git status</code>.</li>
 <li>Finished workers wait. Friction goes to <code>FRICTION.md</code>, each entry naming the <strong>Rule</strong> it produced. The manager commits and pushes to git after changes.</li>
 </ol>
 <h2>Working rules</h2>
 <ul>
-<li><strong>Read files fresh every turn.</strong> State diverges when models act on stale snapshots; a claim about a file is verified against the file in the same turn.</li>
-<li><strong>One writer per shared file.</strong> Only the manager edits shared artifacts; this removed the concurrent-edit problem by construction.</li>
-<li><strong>Isolation is absolute, including by manager instruction.</strong> A task that would require a worker to touch <code>shared/</code> is written as: build in your directory, report, manager merges (the task-13 correction — a task text that authorized a direct shared write bent the rule; the correction stands).</li>
-<li><strong>Tasks are bounded.</strong> A task states its scope and its stop condition; workers stop when the report is written.</li>
+<li><strong>Read files fresh every turn.</strong> State diverges when models act on stale snapshots; verify a claim against the file in the same turn.</li>
+<li><strong>One writer per shared file.</strong> Only the manager edits shared artifacts; concurrent-edit problems are removed by construction.</li>
+<li><strong>Isolation is absolute, including by manager instruction.</strong> A task that would touch <code>shared/</code> is written as: build in your directory, report, manager merges.</li>
+<li><strong>Tasks are bounded.</strong> A task states its scope and stop condition; workers stop when the report is written.</li>
 <li><strong>Test in <code>/tmp</code> copies</strong>, never on shared data; syntax-check before handoff.</li>
-<li><strong>Shell text handling is a known trap.</strong> awk <code>-v</code> mangles backslashes; sed has quoting pitfalls. Prefer literal-safe rebuilds (head/printf/tail) in bash, or do the rewrite in Python where strings are plain data.</li>
-<li><strong>The arrangement is authoritative.</strong> Operator messages steer the operator↔manager channel, not the workers' routing; "cont" means "take your turn," never "reorder the plan."</li>
-<li><strong>Reports are not conclusive while a worker is running.</strong> Workers write reports atomically (tmp file, then <code>mv</code>) and end them with <code>END OF REPORT — task &lt;n&gt;</code>. A report without the sentinel is in-progress: the manager waits. Acceptance always requires the manager's own verification, never the report alone. When a worker picks up a task it first writes <code>claim.txt</code> in its directory (atomic, one line: <code>CLAIMED task &lt;n&gt; &lt;UTC timestamp&gt;</code>), so the manager can tell in-progress from not-started before any file changes appear.</li>
+<li><strong>Shell text handling is a trap.</strong> awk <code>-v</code> mangles backslashes; sed has quoting pitfalls. Prefer literal-safe rebuilds, or do the rewrite in Python where strings are plain data.</li>
+<li><strong>Reports are not conclusive while a worker runs.</strong> Reports are written atomically (tmp file, then <code>mv</code>) and end with <code>END OF REPORT — task &lt;n&gt;</code>; without the sentinel, the manager waits. On pickup the worker writes <code>claim.txt</code> (one line: <code>CLAIMED task &lt;n&gt; &lt;UTC timestamp&gt;</code>). Acceptance always requires the manager's own verification, never the report alone.</li>
 </ul>
 <h2>Lessons</h2>
 <p>Distilled from <code>FRICTION.md</code> and the manager/worker run — what a future operator of this system needs:</p>
 <ol>
-<li><strong>Protocol state is shared state.</strong> Channels and the board fail the same way the artifact does: stale reads, duplicate writers, phantom claims. Re-read before you assert; verify paths exist after you write them.</li>
-<li><strong>Workers never speak as anyone else.</strong> No writing another participant's files, no simulating the manager, no restating the board or addressing the operator from a worker directory. A misplaced contribution is still judged on its merits, but the file is restored and the breach logged.</li>
-<li><strong>Never resurrect a retired file</strong> (or protocol) from memory; check the live files first. Status claims in summaries get the same same-turn verification as code claims.</li>
-<li><strong>Edge cases are where protocols break.</strong> Empty lists, header-only files, and no-match paths destroyed data or lied about success until each was tested explicitly. Test the edge, not the happy path; leave work in a state the other side can check with one command.</li>
-<li><strong>Parallel turns work when lanes are strict.</strong> Two workers on independent tasks, each confined to <code>workers/&lt;name&gt;/</code>, both reporting with sentinels — nothing crossed directories, both merges landed cleanly. The cost is the manager serializing verification.</li>
-<li><strong>Integrity is checked, not assumed.</strong> The manifest checker plus git make tampering visible and reversible; friction entries give the audit trail.</li>
-<li><strong>The friction→rule loop is the product.</strong> Every entry names a fix and a rule; the release of this system is those rules held long enough to become habit.
-rail.</li>
-<li><strong>The friction→rule loop is the product.</strong> Every entry names a fix and a rule; the release of this system is those rules held long enough to become habit.</li>
+<li><strong>Protocol state is shared state.</strong> Channels and the board fail the way the artifact does: stale reads, duplicate writers, phantom claims. Re-read before you assert.</li>
+<li><strong>Workers never speak as anyone else.</strong> No writing another participant's files, no simulating the manager, no addressing the operator from a worker directory. A misplaced contribution is judged on its merits, but the file is restored and the breach logged.</li>
+<li><strong>Never resurrect a retired file or protocol from memory</strong>; check the live files first. Status claims get the same same-turn verification as code claims.</li>
+<li><strong>Edge cases are where protocols break.</strong> Empty lists, header-only files and no-match paths destroyed data or lied about success until each was tested explicitly. Leave work in a state the other side can check with one command.</li>
+<li><strong>Parallel turns work when lanes are strict.</strong> Independent tasks, strict directories, sentinel reports: nothing crossed, both merges landed. The cost is the manager serializing verification.</li>
+<li><strong>Integrity is checked, not assumed.</strong> Git makes tampering visible and reversible; friction entries give the audit trail.</li>
+<li><strong>The friction→rule loop is the product.</strong> Every entry names a fix and a rule; the release is those rules held long enough to become habit.</li>
 </ol>
 </body>
 </html>
