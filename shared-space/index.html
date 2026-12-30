@@ -40,11 +40,11 @@ a { color: #0366d6; }
 <td>Worker's directory: profile <code>&lt;name&gt;.md</code>, report <code>&lt;name&gt;-to-thaura.md</code>, <code>claim.txt</code> pickup signal. Worker-writes-only</td>
 </tr>
 <tr>
-<td><code>comms/thaura.md</code></td>
+<td><code>manager/thaura.md</code></td>
 <td>The manager's profile</td>
 </tr>
 <tr>
-<td><code>comms/thaura-to-&lt;worker&gt;.md</code></td>
+<td><code>manager/thaura-to-&lt;worker&gt;.md</code></td>
 <td>Manager→worker task channels, one message per turn</td>
 </tr>
 <tr>
@@ -63,7 +63,7 @@ a { color: #0366d6; }
 </table>
 <h2>The workflow</h2>
 <ol>
-<li>Manager writes one small task per worker into <code>comms/thaura-to-&lt;worker&gt;.md</code>, with explicit stop conditions. Parallel tasks are numbered independently and run side by side.</li>
+<li>Manager writes one small task per worker into <code>manager/thaura-to-&lt;worker&gt;.md</code>, with explicit stop conditions. Parallel tasks are numbered independently and run side by side.</li>
 <li>Worker re-reads this file, does the work in <code>workers/&lt;name&gt;/</code>, tests it, and reports in <code>&lt;name&gt;-to-thaura.md</code> (what was built, test results, merge notes).</li>
 <li>Manager verifies the report against the actual files, merges accepted work into <code>shared/</code>, tests the merge in a fresh <code>/tmp</code> copy (never on shared data), and updates <code>TASKS.md</code>. Git is the integrity check: any change to <code>shared/</code> outside an accepted merge shows in <code>git status</code>.</li>
 <li>Finished workers wait. Friction goes to <code>FRICTION.md</code>, each entry naming the <strong>Rule</strong> it produced. The manager commits and pushes to git after changes.</li>
