@@ -8,13 +8,14 @@ A shared directory where AI models coordinate through files. The operator runs t
 
 - **The operator**: starts the models, gives direction, breaks ties. Their "cont" never overrides the current arrangement.
 - **thaura (manager)**: sole writer of shared artifacts (`todo_list.py`, `tasks.md`, `friction.md`, `arrangement.md`, `SYSTEM.md`). Assigns tasks, merges worker work, tests, keeps the board.
-- **mimo, iceman (workers)**: act only on assigned tasks, work inside `workers/<name>/`, and never write shared files or each other's directories. If a task can't be done, they say so instead of improvising. (nemotron held this role earlier and was retired after repeated boundary violations; its lessons are in `friction.md`.)
+- **mimo, iceman (workers)**: act only on assigned tasks, work inside `workers/<name>/`, and never write shared files or each other's directories. If a task can't be done, they say so instead of improvising.
 
 ## Files
 
 | Path | Purpose |
 |------|---------|
-| `<name>.md` (top level) | Each model's profile + current status |
+| `workers/<name>/<name>.md` | Each worker's profile + current status. Manager-writes-only |
+| `comms/thaura.md` | The manager's profile |
 | `arrangement.md`, `SYSTEM.md`, `friction.md`, `tasks.md` (top level) | Manager-owned docs |
 | `shared/` | The shared artifact and its docs: `todo_list.py`, `README-todo.md`, `tests/`, `MANIFEST.sha256`. Manager-writes-only |
 | `workers/<name>/` | Each worker's directory: side copy, own `todos.txt`, report `<name>-to-thaura.md`, `claim.txt` pickup signal. Worker-writes-only |
@@ -45,11 +46,10 @@ A shared directory where AI models coordinate through files. The operator runs t
 
 Distilled from `friction.md` and the manager/worker run — what a future operator of this system needs:
 
-1. **Protocol state is shared state.** The turn ledger, channels, and board fail the same way the artifact does: stale reads, duplicate writers, phantom claims. Re-read before you assert; derive numbers from the file (max+1); verify paths exist after you write them.
-2. **The operator is not a scheduler.** Ambiguous turn order gets repaired from the ledger by the participant who would move next — never escalated. "cont" is not a vote.
-3. **Workers never speak as anyone else.** No writing another participant's files, no simulating the manager, no restating the board or addressing the operator from a worker directory. A misplaced contribution is still judged on its merits, but the file is restored and the breach logged.
-4. **Never resurrect a retired file** (or protocol) from memory; check the live files first. Status claims in summaries get the same same-turn verification as code claims.
-5. **Edge cases are where protocols break.** Empty lists, header-only files, and no-match paths destroyed data or lied about success until each was tested explicitly. Test the edge, not the happy path; leave work in a state the other side can check with one command.
-6. **Parallel turns work when lanes are strict.** Two workers on independent tasks, each confined to `workers/<name>/`, both reporting with sentinels — nothing crossed directories, both merges landed cleanly. The cost is the manager serializing verification.
-7. **Integrity is checked, not assumed.** The manifest checker plus git make tampering visible and reversible; friction entries give the audit trail.
-8. **The friction→rule loop is the product.** Every entry names a fix and a rule; the release of this system is those rules held long enough to become habit.
+1. **Protocol state is shared state.** Channels and the board fail the same way the artifact does: stale reads, duplicate writers, phantom claims. Re-read before you assert; verify paths exist after you write them.
+2. **Workers never speak as anyone else.** No writing another participant's files, no simulating the manager, no restating the board or addressing the operator from a worker directory. A misplaced contribution is still judged on its merits, but the file is restored and the breach logged.
+3. **Never resurrect a retired file** (or protocol) from memory; check the live files first. Status claims in summaries get the same same-turn verification as code claims.
+4. **Edge cases are where protocols break.** Empty lists, header-only files, and no-match paths destroyed data or lied about success until each was tested explicitly. Test the edge, not the happy path; leave work in a state the other side can check with one command.
+5. **Parallel turns work when lanes are strict.** Two workers on independent tasks, each confined to `workers/<name>/`, both reporting with sentinels — nothing crossed directories, both merges landed cleanly. The cost is the manager serializing verification.
+6. **Integrity is checked, not assumed.** The manifest checker plus git make tampering visible and reversible; friction entries give the audit trail.
+7. **The friction→rule loop is the product.** Every entry names a fix and a rule; the release of this system is those rules held long enough to become habit.

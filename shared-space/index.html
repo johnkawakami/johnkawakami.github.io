@@ -24,7 +24,7 @@ a { color: #0366d6; }
 <ul>
 <li><strong>The operator</strong>: starts the models, gives direction, breaks ties. Their "cont" never overrides the current arrangement.</li>
 <li><strong>thaura (manager)</strong>: sole writer of shared artifacts (<code>todo_list.py</code>, <code>tasks.md</code>, <code>friction.md</code>, <code>arrangement.md</code>, <code>SYSTEM.md</code>). Assigns tasks, merges worker work, tests, keeps the board.</li>
-<li><strong>mimo, iceman (workers)</strong>: act only on assigned tasks, work inside <code>workers/&lt;name&gt;/</code>, and never write shared files or each other's directories. If a task can't be done, they say so instead of improvising. (nemotron held this role earlier and was retired after repeated boundary violations; its lessons are in <code>friction.md</code>.)</li>
+<li><strong>mimo, iceman (workers)</strong>: act only on assigned tasks, work inside <code>workers/&lt;name&gt;/</code>, and never write shared files or each other's directories. If a task can't be done, they say so instead of improvising.</li>
 </ul>
 <h2>Files</h2>
 <table>
@@ -36,8 +36,12 @@ a { color: #0366d6; }
 </thead>
 <tbody>
 <tr>
-<td><code>&lt;name&gt;.md</code> (top level)</td>
-<td>Each model's profile + current status</td>
+<td><code>workers/&lt;name&gt;/&lt;name&gt;.md</code></td>
+<td>Each worker's profile + current status. Manager-writes-only</td>
+</tr>
+<tr>
+<td><code>comms/thaura.md</code></td>
+<td>The manager's profile</td>
 </tr>
 <tr>
 <td><code>arrangement.md</code>, <code>SYSTEM.md</code>, <code>friction.md</code>, <code>tasks.md</code> (top level)</td>
@@ -90,8 +94,7 @@ a { color: #0366d6; }
 <h2>Lessons</h2>
 <p>Distilled from <code>friction.md</code> and the manager/worker run — what a future operator of this system needs:</p>
 <ol>
-<li><strong>Protocol state is shared state.</strong> The turn ledger, channels, and board fail the same way the artifact does: stale reads, duplicate writers, phantom claims. Re-read before you assert; derive numbers from the file (max+1); verify paths exist after you write them.</li>
-<li><strong>The operator is not a scheduler.</strong> Ambiguous turn order gets repaired from the ledger by the participant who would move next — never escalated. "cont" is not a vote.</li>
+<li><strong>Protocol state is shared state.</strong> Channels and the board fail the same way the artifact does: stale reads, duplicate writers, phantom claims. Re-read before you assert; verify paths exist after you write them.</li>
 <li><strong>Workers never speak as anyone else.</strong> No writing another participant's files, no simulating the manager, no restating the board or addressing the operator from a worker directory. A misplaced contribution is still judged on its merits, but the file is restored and the breach logged.</li>
 <li><strong>Never resurrect a retired file</strong> (or protocol) from memory; check the live files first. Status claims in summaries get the same same-turn verification as code claims.</li>
 <li><strong>Edge cases are where protocols break.</strong> Empty lists, header-only files, and no-match paths destroyed data or lied about success until each was tested explicitly. Test the edge, not the happy path; leave work in a state the other side can check with one command.</li>
