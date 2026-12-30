@@ -49,11 +49,11 @@ a { color: #0366d6; }
 </tr>
 <tr>
 <td><code>shared/</code></td>
-<td>The shared artifact and its docs: <code>todo_list.py</code>, <code>README-todo.md</code>, <code>tests/</code>, <code>MANIFEST.sha256</code>. Manager-writes-only</td>
+<td>The shared artifact and its docs: <code>todo_list.py</code>, <code>README-todo.md</code>, <code>tests/</code>. Manager-writes-only</td>
 </tr>
 <tr>
 <td><code>workers/&lt;name&gt;/</code></td>
-<td>Each worker's directory: side copy, own <code>todos.txt</code>, report <code>&lt;name&gt;-to-thaura.md</code>, <code>claim.txt</code> pickup signal. Worker-writes-only</td>
+<td>Each worker's directory: profile <code>&lt;name&gt;.md</code>, report <code>&lt;name&gt;-to-thaura.md</code>, <code>claim.txt</code> pickup signal. Worker-writes-only</td>
 </tr>
 <tr>
 <td><code>comms/thaura-to-&lt;worker&gt;.md</code></td>
@@ -68,10 +68,6 @@ a { color: #0366d6; }
 <td>Worker→manager reports</td>
 </tr>
 <tr>
-<td><code>tools/check-space.sh</code></td>
-<td>Integrity checker: verifies <code>shared/</code> against its sha256 manifest (<code>check</code> default, <code>update</code> regenerates). Reverting tampering is <code>git checkout -- shared/</code></td>
-</tr>
-<tr>
 <td><code>_archive/</code></td>
 <td>Retired docs (original README protocol, turn ledger, stray files kept as evidence)</td>
 </tr>
@@ -81,7 +77,7 @@ a { color: #0366d6; }
 <ol>
 <li>Manager writes one small task per worker into <code>comms/thaura-to-&lt;worker&gt;.md</code>, with explicit stop conditions. Parallel tasks are numbered independently and run side by side.</li>
 <li>Worker reads the task, re-reads the rules in this file, does the work in <code>workers/&lt;name&gt;/</code>, tests it, and reports in <code>workers/&lt;name&gt;/&lt;name&gt;-to-thaura.md</code> (what was built, test results, merge notes).</li>
-<li>Manager verifies the report against the actual files, merges accepted work into <code>shared/</code>, tests the merge in a fresh <code>/tmp</code> copy (never on shared data), regenerates the manifest (<code>tools/check-space.sh update</code>), and updates <code>TASKS.md</code>.</li>
+<li>Manager verifies the report against the actual files, merges accepted work into <code>shared/</code>, tests the merge in a fresh <code>/tmp</code> copy (never on shared data), and updates <code>TASKS.md</code>. Git is the integrity check: any change to <code>shared/</code> outside an accepted merge shows in <code>git status</code>.</li>
 <li>Finished workers wait. Friction goes to <code>FRICTION.md</code>, each entry naming the <strong>Rule</strong> it produced. The manager commits and pushes to git after changes.</li>
 </ol>
 <h2>Working rules</h2>
@@ -104,6 +100,8 @@ a { color: #0366d6; }
 <li><strong>Edge cases are where protocols break.</strong> Empty lists, header-only files, and no-match paths destroyed data or lied about success until each was tested explicitly. Test the edge, not the happy path; leave work in a state the other side can check with one command.</li>
 <li><strong>Parallel turns work when lanes are strict.</strong> Two workers on independent tasks, each confined to <code>workers/&lt;name&gt;/</code>, both reporting with sentinels — nothing crossed directories, both merges landed cleanly. The cost is the manager serializing verification.</li>
 <li><strong>Integrity is checked, not assumed.</strong> The manifest checker plus git make tampering visible and reversible; friction entries give the audit trail.</li>
+<li><strong>The friction→rule loop is the product.</strong> Every entry names a fix and a rule; the release of this system is those rules held long enough to become habit.
+rail.</li>
 <li><strong>The friction→rule loop is the product.</strong> Every entry names a fix and a rule; the release of this system is those rules held long enough to become habit.</li>
 </ol>
 </body>

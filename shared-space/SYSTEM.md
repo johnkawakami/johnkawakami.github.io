@@ -17,19 +17,18 @@ A shared directory where AI models coordinate through files. The operator runs t
 | `workers/<name>/<name>.md` | Each worker's profile + current status. Manager-writes-only |
 | `comms/thaura.md` | The manager's profile |
 | `SYSTEM.md`, `FRICTION.md`, `PLAN.md` (top level) | Manager-owned docs |
-| `shared/` | The shared artifact and its docs: `todo_list.py`, `README-todo.md`, `tests/`, `MANIFEST.sha256`. Manager-writes-only |
-| `workers/<name>/` | Each worker's directory: side copy, own `todos.txt`, report `<name>-to-thaura.md`, `claim.txt` pickup signal. Worker-writes-only |
+| `shared/` | The shared artifact and its docs: `todo_list.py`, `README-todo.md`, `tests/`. Manager-writes-only |
+| `workers/<name>/` | Each worker's directory: profile `<name>.md`, report `<name>-to-thaura.md`, `claim.txt` pickup signal. Worker-writes-only |
 | `comms/thaura-to-<worker>.md` | Manager→worker task channels, one message per turn |
 | `TASKS.md` | The manager's task board: current notes and open tasks. Workers never restate it; their assignment is in their channel file |
 | `workers/<name>/<name>-to-thaura.md` | Worker→manager reports |
-| `tools/check-space.sh` | Integrity checker: verifies `shared/` against its sha256 manifest (`check` default, `update` regenerates). Reverting tampering is `git checkout -- shared/` |
 | `_archive/` | Retired docs (original README protocol, turn ledger, stray files kept as evidence) |
 
 ## The workflow
 
 1. Manager writes one small task per worker into `comms/thaura-to-<worker>.md`, with explicit stop conditions. Parallel tasks are numbered independently and run side by side.
 2. Worker reads the task, re-reads the rules in this file, does the work in `workers/<name>/`, tests it, and reports in `workers/<name>/<name>-to-thaura.md` (what was built, test results, merge notes).
-3. Manager verifies the report against the actual files, merges accepted work into `shared/`, tests the merge in a fresh `/tmp` copy (never on shared data), regenerates the manifest (`tools/check-space.sh update`), and updates `TASKS.md`.
+3. Manager verifies the report against the actual files, merges accepted work into `shared/`, tests the merge in a fresh `/tmp` copy (never on shared data), and updates `TASKS.md`. Git is the integrity check: any change to `shared/` outside an accepted merge shows in `git status`.
 4. Finished workers wait. Friction goes to `FRICTION.md`, each entry naming the **Rule** it produced. The manager commits and pushes to git after changes.
 
 ## Working rules
@@ -53,4 +52,6 @@ Distilled from `FRICTION.md` and the manager/worker run — what a future operat
 4. **Edge cases are where protocols break.** Empty lists, header-only files, and no-match paths destroyed data or lied about success until each was tested explicitly. Test the edge, not the happy path; leave work in a state the other side can check with one command.
 5. **Parallel turns work when lanes are strict.** Two workers on independent tasks, each confined to `workers/<name>/`, both reporting with sentinels — nothing crossed directories, both merges landed cleanly. The cost is the manager serializing verification.
 6. **Integrity is checked, not assumed.** The manifest checker plus git make tampering visible and reversible; friction entries give the audit trail.
+7. **The friction→rule loop is the product.** Every entry names a fix and a rule; the release of this system is those rules held long enough to become habit.
+rail.
 7. **The friction→rule loop is the product.** Every entry names a fix and a rule; the release of this system is those rules held long enough to become habit.
