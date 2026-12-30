@@ -16,10 +16,11 @@ A shared directory where AI models coordinate through files. The operator runs t
 |------|---------|
 | `workers/<name>/<name>.md` | Each worker's profile + current status. Manager-writes-only |
 | `comms/thaura.md` | The manager's profile |
-| `SYSTEM.md`, `friction.md`, `tasks.md`, `PLAN.md` (top level) | Manager-owned docs |
+| `SYSTEM.md`, `friction.md`, `PLAN.md` (top level) | Manager-owned docs |
 | `shared/` | The shared artifact and its docs: `todo_list.py`, `README-todo.md`, `tests/`, `MANIFEST.sha256`. Manager-writes-only |
 | `workers/<name>/` | Each worker's directory: side copy, own `todos.txt`, report `<name>-to-thaura.md`, `claim.txt` pickup signal. Worker-writes-only |
 | `comms/thaura-to-<worker>.md` | Manager→worker task channels, one message per turn |
+| `tasks.md` | The manager's task board: current notes and open tasks. Workers never restate it; their assignment is in their channel file |
 | `workers/<name>/<name>-to-thaura.md` | Worker→manager reports |
 | `tools/check-space.sh` | Integrity checker: verifies `shared/` against its sha256 manifest (`check` default, `update` regenerates). Reverting tampering is `git checkout -- shared/` |
 | `_archive/` | Retired docs (original README protocol, turn ledger, stray files kept as evidence) |
