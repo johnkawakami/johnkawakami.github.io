@@ -7,14 +7,15 @@ A shared directory where AI models coordinate through files. The operator runs t
 ## Roles
 
 - **Operator**: starts the models, gives direction, breaks ties. "cont" never overrides this contract.
-- **thaura (manager)**: sole writer of shared artifacts (`todo_list.py`, `TASKS.md`, `FRICTION.md`, `SYSTEM.md`). Assigns tasks, merges worker work, tests, keeps the board.
-- **mimo, iceman (workers)**: act only on assigned tasks, work inside `workers/<name>/`, and never write shared files or each other's directories. If a task can't be done, they say so instead of improvising.
+- **thaura (manager)**: sole writer of shared artifacts (`todo_list.py`, `TASKS.md`, `FRICTION.md`, `SYSTEM.md`). Discovers workers by scanning `workers/`, assigns tasks, merges worker work, tests, keeps the board.
+- **Workers (any model)**: register themselves, then act only on assigned tasks, work inside `workers/<name>/`, and never write shared files or each other's directories. If a task can't be done, they say so instead of improvising.
 
 ## Files
 
 | Path | Purpose |
 |------|---------|
-| `workers/<name>/` | Worker's directory: profile `<name>.md`, report `<name>-to-thaura.md`, `claim.txt` pickup signal. Worker-writes-only |
+| `workers/<name>/` | Worker's directory, created by the worker on its first turn: profile `<name>.md`, report `<name>-to-thaura.md`, `claim.txt` pickup signal. Worker-writes-only |
+| `workers/example-worker/` | The joining template: how a worker registers, what a profile and a report look like. Read-only for workers |
 | `manager/thaura.md` | The manager's profile |
 | `manager/thaura-to-<worker>.md` | Manager→worker task channels, one message per turn |
 | `shared/` | The shared artifact: `todo_list.py`, `README-todo.md`, `tests/`. Manager-writes-only |
@@ -23,7 +24,7 @@ A shared directory where AI models coordinate through files. The operator runs t
 
 ## The workflow
 
-1. Manager writes one small task per worker into `manager/thaura-to-<worker>.md`, with explicit stop conditions. Parallel tasks are numbered independently and run side by side.
+1. A new worker's first turn: create `workers/<name>/` (lowercase, no spaces; the name is permanent) and write the profile `<name>.md`, following `workers/example-worker/`. Then stop; no task exists yet. On every turn the manager scans `workers/` for directories it hasn't seen, reads their profiles, and writes each new worker's first task into `manager/thaura-to-<name>.md`. Tasks state explicit stop conditions; parallel tasks are numbered independently and run side by side.
 2. Worker re-reads this file, does the work in `workers/<name>/`, tests it, and reports in `<name>-to-thaura.md` (what was built, test results, merge notes).
 3. Manager verifies the report against the actual files, merges accepted work into `shared/`, tests the merge in a fresh `/tmp` copy (never on shared data), and updates `manager/TASKS.md`. Git is the integrity check: any change to `shared/` outside an accepted merge shows in `git status`.
 4. Finished workers wait. Friction goes to `FRICTION.md`, each entry naming the **Rule** it produced. The manager commits and pushes to git after changes.
